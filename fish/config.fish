@@ -36,6 +36,7 @@ set -g fish_greeting
 set -g fish_transient_prompt 1          # collapse old prompts to a single ▶
 set -g fish_prompt_pwd_dir_length 2     # ~/.co/fish
 set -g fish_prompt_pwd_full_dirs 2
+set -q pink_show_hints; or set -U pink_show_hints 1   # key hints on by default; `hints` toggles
 
 # ── Key bindings ─────────────────────────────────────────────────────────
 #   ctrl-f / →        accept full autosuggestion

@@ -1,0 +1,98 @@
+# ── Alacritty · Rosé Petal ─────────────────────────────────────────────
+# Minimal dark-pink theme. Shared between macOS and Linux.
+# The shell is the account's login shell (fish), so no per-OS path is needed.
+
+[env]
+TERM = "xterm-256color"
+
+[window]
+decorations     = "None"
+opacity         = 1.0
+padding         = { x = 14, y = 12 }
+dynamic_padding = true
+option_as_alt   = "Both"   # macOS: Option acts as Alt/Meta (ignored on Linux)
+
+[scrolling]
+history = 10000
+
+[font]
+size        = 14
+normal      = { family = "PragmataPro Mono Liga", style = "Regular" }
+bold        = { family = "PragmataPro Mono Liga", style = "Bold" }
+italic      = { family = "PragmataPro Mono Liga", style = "Italic" }
+bold_italic = { family = "PragmataPro Mono Liga", style = "Bold Italic" }
+
+[cursor]
+style            = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
+
+[mouse]
+hide_when_typing = true
+
+# ── Colors ─────────────────────────────────────────────────────────────
+[colors]
+draw_bold_text_with_bright_colors = false
+
+[colors.primary]
+background        = "#1c1419"
+foreground        = "#f3dde7"
+dim_foreground    = "#a88b99"
+bright_foreground = "#fff4f8"
+
+[colors.cursor]
+text   = "#1c1419"
+cursor = "#ff8fbd"
+
+[colors.vi_mode_cursor]
+text   = "#1c1419"
+cursor = "#c9b8ff"
+
+[colors.selection]
+text       = "CellForeground"
+background = "#4b2a3e"
+
+[colors.search.matches]
+foreground = "#1c1419"
+background = "#d9a3bd"
+
+[colors.search.focused_match]
+foreground = "#1c1419"
+background = "#ff8fbd"
+
+[colors.hints.start]
+foreground = "#1c1419"
+background = "#f6d6a0"
+
+[colors.hints.end]
+foreground = "#1c1419"
+background = "#d9a3bd"
+
+[colors.footer_bar]
+foreground = "#f3dde7"
+background = "#33232d"
+
+[colors.normal]
+black   = "#33232d"
+red     = "#ff6f91"
+green   = "#a9dca8"
+yellow  = "#f6d6a0"
+blue    = "#a7b5f4"
+magenta = "#f78fc4"
+cyan    = "#93d8d4"
+white   = "#e6cfda"
+
+[colors.bright]
+black   = "#5e4655"
+red     = "#ff92ab"
+green   = "#c3ebbf"
+yellow  = "#fbe5bd"
+blue    = "#c4cdfa"
+magenta = "#ffb3d8"
+cyan    = "#b4e8e4"
+white   = "#fff4f8"
+
+# ── Keys ───────────────────────────────────────────────────────────────
+[[keyboard.bindings]]
+key   = "Return"
+mods  = "Shift"
+chars = "\u001B\r"

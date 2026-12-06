@@ -114,6 +114,69 @@ return {
           },
         },
       })
+
+      -- Standalone files (a loose main.rs with no Cargo.toml, as for
+      -- `rustc main.rs` / single-file run in config/rust.lua). nvim-lspconfig
+      -- would start rust-analyzer on the folder (or the enclosing .git), where it
+      -- finds no project, so it gives no completion, types or diagnostics. Here
+      -- such files get one client per folder, whose `linkedProjects` lists each
+      -- .rs file there: rust-analyzer treats every one as its own crate (std
+      -- included). Files inside a Cargo / rust-project.json project keep
+      -- nvim-lspconfig's workspace detection unchanged.
+      local defaults = vim.lsp.config.rust_analyzer
+      local default_root, default_before_init = defaults.root_dir, defaults.before_init
+      local function is_standalone(fname)
+        return fname ~= "" and vim.fs.root(fname, { "Cargo.toml", "rust-project.json" }) == nil
+      end
+      local function rs_files(dir)
+        local files = {}
+        for name, kind in vim.fs.dir(dir) do
+          if kind == "file" and name:match("%.rs$") then
+            files[#files + 1] = vim.fs.joinpath(dir, name)
+          end
+        end
+        table.sort(files)
+        return files
+      end
+      vim.lsp.config("rust_analyzer", {
+        root_dir = function(bufnr, on_dir)
+          local fname = vim.api.nvim_buf_get_name(bufnr)
+          if is_standalone(fname) then
+            on_dir(vim.fs.dirname(fname))
+          elseif default_root then
+            default_root(bufnr, on_dir)
+          end
+        end,
+        before_init = function(params, config)
+          if config.root_dir and is_standalone(vim.fs.joinpath(config.root_dir, "main.rs")) then
+            local ra = vim.tbl_get(config, "settings", "rust-analyzer") or {}
+            ra.linkedProjects = rs_files(config.root_dir)
+            config.settings = vim.tbl_extend("force", config.settings or {}, { ["rust-analyzer"] = ra })
+          end
+          if default_before_init then
+            default_before_init(params, config)
+          end
+        end,
+      })
+      -- A .rs file created after the client started: link it too.
+      vim.api.nvim_create_autocmd("LspAttach", {
+        group = vim.api.nvim_create_augroup("cute_rust_standalone", { clear = true }),
+        callback = function(ev)
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          local fname = vim.api.nvim_buf_get_name(ev.buf)
+          if not client or client.name ~= "rust_analyzer" or not is_standalone(fname) then
+            return
+          end
+          local ra = vim.tbl_get(client.settings, "rust-analyzer") or {}
+          local linked = ra.linkedProjects or {}
+          if not vim.list_contains(linked, fname) then
+            ra.linkedProjects = vim.list_extend(vim.list_slice(linked), { fname })
+            client.settings["rust-analyzer"] = ra
+            client:notify("workspace/didChangeConfiguration", { settings = client.settings })
+          end
+        end,
+      })
+
       vim.lsp.enable("rust_analyzer")
     end
 

@@ -3,7 +3,8 @@
 A minimal, pink [fish shell](https://fishshell.com) config that works the same on macOS and Linux.
 
 ```
-~/.co/fish main *?  (myenv)            2m14s
+~/.co/fish main *?  (myenv)                                  2m14s
+→ accept · alt-f word · tab complete · ctrl-r history · alt-s sudo · …
 ❯
 ```
 
@@ -11,6 +12,7 @@ A minimal, pink [fish shell](https://fishshell.com) config that works the same o
 
 - **Two-line pink prompt**: the folder, git branch and status (`*` changed, `+` staged, `?` untracked, `⇡⇣` ahead/behind), and the active venv or conda/micromamba env. The `❯` turns red after a failed command.
 - **Right prompt**: the exit code after a failure, how long the last command took (over 2s), and `⚙` while background jobs run.
+- **Key-binding hints**: a dim cheatsheet line above `❯` on the live prompt. It drops items to fit narrow terminals. Run `hints` to turn it off or on; the choice is remembered.
 - **Transient prompt**: old prompts shrink to a single `❯`, so scrollback stays clean.
 - **`user@host`** only appears over SSH or as root.
 - **Pink colours** for syntax highlighting, the tab-completion menu, autosuggestions and fzf.
@@ -55,6 +57,7 @@ sudo apt install fzf zoxide eza bat fd-find   # Debian / Ubuntu
 | `ctrl-r` | search history |
 | `alt-s` | put `sudo` in front |
 | `alt-e` | edit the command in `$EDITOR` |
+| `alt-h` / `F1` | man page for the current command |
 | `ctrl-z` | bring the last background job back |
 
 ## Abbreviations
@@ -86,6 +89,7 @@ sudo apt install fzf zoxide eza bat fd-find   # Debian / Ubuntu
 | `mkcd dir` | create a folder and cd into it |
 | `up [n]` | go up `n` folders |
 | `extract file…` | unpack tar, zip, gz, bz2, xz, zst, 7z and rar |
+| `hints [on\|off]` | show or hide the key-binding hint line |
 | `copy [text]` | copy arguments or piped input to the clipboard (pbcopy, wl-copy, xclip, xsel) |
 
 ## Layout

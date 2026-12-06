@@ -39,8 +39,12 @@ function fish_prompt
         echo -n " ($env)"
     end
 
-    # prompt char: pink when ok, red after failure
     echo
+
+    # key-binding cheatsheet (only on the live prompt; `hints` toggles it)
+    __pink_hints
+
+    # prompt char: pink when ok, red after failure
     if test $last_status -eq 0
         set_color $pink_rose
     else

@@ -1,0 +1,4 @@
+# Python bytecode from theme/build.py
+__pycache__/
+# Backups made by install.sh when run with XDG_CONFIG_HOME pointing here
+*.bak-*

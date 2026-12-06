@@ -69,3 +69,15 @@ autocmd("FileType", {
     vim.keymap.set("n", "q", "<cmd>close<cr>", { buffer = ev.buf, silent = true })
   end,
 })
+
+-- Reload files changed outside Neovim (git checkout, cargo fmt, another tmux
+-- pane) when you come back to it. tmux forwards focus events (focus-events on)
+-- and alacritty reports them, so FocusGained fires on pane/window switches.
+autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
+  group = augroup("cute_checktime", { clear = true }),
+  callback = function()
+    if vim.o.buftype ~= "nofile" and vim.fn.getcmdwintype() == "" then
+      vim.cmd("silent! checktime")
+    end
+  end,
+})

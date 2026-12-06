@@ -1,4 +1,4 @@
-# ── fish config · pink & minimal · macOS + Linux ─────────────────────────
+# ── fish config · neon pink & minimal · macOS + Linux ─────────────────────────
 # Theme colours: conf.d/pink_theme.fish   Prompt: functions/fish_prompt.fish
 
 # ── Environment (all shells) ─────────────────────────────────────────────
@@ -33,7 +33,7 @@ status is-interactive; or return
 
 # ── Interactive only below ───────────────────────────────────────────────
 set -g fish_greeting
-set -g fish_transient_prompt 1          # collapse old prompts to a single ❯
+set -g fish_transient_prompt 1          # collapse old prompts to a single ▶
 set -g fish_prompt_pwd_dir_length 2     # ~/.co/fish
 set -g fish_prompt_pwd_full_dirs 2
 
@@ -70,9 +70,9 @@ command -q zoxide; and zoxide init fish --cmd cd | source
 
 if command -q fzf
     set -gx FZF_DEFAULT_OPTS "--height=40% --layout=reverse --border=rounded --info=inline \
---prompt='❯ ' --pointer='❯' --marker='♥' \
---color=fg:#e8d3df,bg:-1,hl:#ff79c6,fg+:#ffffff,bg+:#3a2734,hl+:#ff79c6 \
---color=info:#c9a0dc,prompt:#ff79c6,pointer:#ff5fa2,marker:#ff5fa2,spinner:#f5a9d0,header:#c9a0dc,border:#8a6a7e"
+--prompt='▶ ' --pointer='▸' --marker='◆' \
+--color=fg:#f3e8ff,bg:-1,hl:#ff2e97,fg+:#ffffff,bg+:#2b1240,hl+:#00e5ff \
+--color=info:#9d6bff,prompt:#ff2e97,pointer:#00e5ff,marker:#fcee0a,spinner:#e14dd6,header:#9d6bff,border:#9d6bff,gutter:-1"
     command -q fd; and set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --exclude .git'
     fzf --fish 2>/dev/null | source     # ctrl-r history, ctrl-t files, alt-c cd
 end

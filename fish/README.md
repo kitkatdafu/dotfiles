@@ -1,21 +1,22 @@
 # 🌸 fish
 
-A minimal, pink [fish shell](https://fishshell.com) config that works the same on macOS and Linux.
+A minimal, neon-pink [fish shell](https://fishshell.com) config with a cyberpunk feel that works the same on macOS and Linux.
 
 ```
-~/.co/fish main *?  (myenv)                                  2m14s
-→ accept · alt-f word · tab complete · ctrl-r history · alt-s sudo · …
-❯
+╭─ ~/.co/fish ⟩ main *? ⟩ ◆ myenv                     ⧗ 2m14s 20:18
+├─ → accept │ alt-f word │ tab complete │ ctrl-r history │ alt-s sudo
+╰─▶
 ```
 
 ## Features
 
-- **Two-line pink prompt**: the folder, git branch and status (`*` changed, `+` staged, `?` untracked, `⇡⇣` ahead/behind), and the active venv or conda/micromamba env. The `❯` turns red after a failed command.
-- **Right prompt**: the exit code after a failure, how long the last command took (over 2s), and `⚙` while background jobs run.
-- **Key-binding hints**: a dim cheatsheet line above `❯` on the live prompt. It drops items to fit narrow terminals. Run `hints` to turn it off or on; the choice is remembered.
-- **Transient prompt**: old prompts shrink to a single `❯`, so scrollback stays clean.
+- **Framed neon prompt**: the folder in neon pink, then the git branch in cyan with its status (`*` changed in yellow, `+` staged, `?` untracked, `⇡⇣` ahead/behind) and the active venv or conda/micromamba env. The `▶` turns red after a failed command.
+- **Right prompt**: the exit code after a failure, how long the last command took (over 2s), `⚙` while background jobs run, and a dim clock.
+- **Key-binding hints**: a dim cheatsheet line in the middle of the live prompt. It drops items to fit narrow terminals. Run `hints` to turn it off or on; the choice is remembered.
+- **Transient prompt**: old prompts shrink to a single `▶`, so scrollback stays clean.
 - **`user@host`** only appears over SSH or as root.
-- **Pink colours** for syntax highlighting, the tab-completion menu, autosuggestions and fzf.
+- **No special font needed**: the frame and symbols are plain Unicode.
+- **Neon colours** for syntax highlighting, the tab-completion menu, autosuggestions and fzf.
 - **Abbreviations** that expand as you type, so history shows the full command (see below).
 - **Works on both systems**: Homebrew (Apple Silicon, Intel, Linuxbrew) is found on its own, and paths and tools are only used if present.
 
@@ -107,13 +108,14 @@ The palette is at the top of `conf.d/pink_theme.fish`:
 
 | Name | Hex | Used for |
 |---|---|---|
-| `pink_hot` | `#ff79c6` | commands, current folder |
-| `pink_rose` | `#ff5fa2` | `❯`, keywords |
-| `pink_soft` | `#f5a9d0` | redirections, git changes |
-| `pink_blush` | `#e8d3df` | normal text |
-| `pink_lilac` | `#c9a0dc` | options, git branch |
-| `pink_mauve` | `#8a6a7e` | autosuggestions, comments, durations |
-| `pink_red` | `#ff4d6d` | errors |
-| `pink_mint` | `#a8e6cf` | strings, staged changes |
+| `neon_pink` | `#ff2e97` | commands, current folder, `▶` |
+| `neon_magenta` | `#e14dd6` | keywords, operators, redirections |
+| `neon_violet` | `#9d6bff` | options, prompt frame, durations |
+| `neon_cyan` | `#00e5ff` | git branch, strings, hint keys |
+| `neon_yellow` | `#fcee0a` | unstaged git changes |
+| `neon_red` | `#ff3864` | errors |
+| `neon_text` | `#f3e8ff` | normal text |
+| `neon_dim` | `#6e5a8a` | autosuggestions, comments, hints, clock |
+| `neon_bg` | `#2b1240` | selection background |
 
 Change a hex value and open a new shell. Machine-specific settings can go in a new `conf.d/local.fish`.

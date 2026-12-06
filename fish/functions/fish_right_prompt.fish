@@ -4,7 +4,7 @@ function fish_right_prompt
 
     # exit code of failed command
     if test $last_status -ne 0
-        set_color $pink_red
+        set_color $neon_red
         echo -n "✗ $last_status "
     end
 
@@ -19,14 +19,18 @@ function fish_right_prompt
         else
             set out {$secs}s
         end
-        set_color $pink_mauve
-        echo -n "$out "
+        set_color $neon_violet
+        echo -n "⧗ $out "
     end
 
     # background jobs
     if jobs -q
-        set_color $pink_lilac
+        set_color $neon_cyan
         echo -n '⚙ '
     end
+
+    # clock
+    set_color $neon_dim
+    echo -n (date +%H:%M)
     set_color normal
 end

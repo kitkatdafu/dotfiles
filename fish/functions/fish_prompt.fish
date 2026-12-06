@@ -1,33 +1,37 @@
 function fish_prompt
     set -l last_status $status
 
-    # transient prompt: previous lines collapse to a quiet ❯
+    # transient prompt: previous lines collapse to a quiet ▶
     if contains -- --final-rendering $argv
-        set_color $pink_mauve
-        echo -n '❯ '
+        set_color $neon_dim
+        echo -n '▶ '
         set_color normal
         return
     end
 
-    # blank line between commands keeps output readable
+    set -l frame (set_color $neon_violet)
+    set -l sep (set_color $neon_dim)' ⟩ '
+    set -l reset (set_color normal)
+
     echo
 
-    # user@host only over SSH, or when root
+    # ── line 1: ╭─ [user@host ⟩] path [⟩ git] [⟩ env]
+    echo -n $frame'╭─ '
     if set -q SSH_CONNECTION; or fish_is_root_user
-        set_color $pink_lilac
-        echo -n (whoami)@(prompt_hostname)' '
+        set_color $neon_cyan
+        echo -n (whoami)
+        set_color $neon_dim
+        echo -n @
+        set_color $neon_violet
+        echo -n (prompt_hostname)$sep
     end
 
-    # directory
-    set_color --bold $pink_hot
-    echo -n (prompt_pwd)
-    set_color normal
+    set_color --bold $neon_pink
+    echo -n (prompt_pwd)$reset
 
-    # git
-    set -l vcs (fish_git_prompt ' %s' 2>/dev/null)
-    test -n "$vcs"; and echo -n $vcs
+    set -l vcs (fish_git_prompt '%s' 2>/dev/null)
+    test -n "$vcs"; and echo -n $sep$vcs
 
-    # python env (micromamba / conda / venv)
     set -l env
     if set -q VIRTUAL_ENV
         set env (path basename $VIRTUAL_ENV)
@@ -35,21 +39,21 @@ function fish_prompt
         set env $CONDA_DEFAULT_ENV
     end
     if test -n "$env"
-        set_color $pink_mauve
-        echo -n " ($env)"
+        echo -n $sep
+        set_color $neon_magenta
+        echo -n "◆ $env"
     end
+    echo $reset
 
-    echo
+    # ── line 2: ├─ key hints (only on the live prompt; `hints` toggles)
+    __pink_hints $frame'├─ '$reset 3
 
-    # key-binding cheatsheet (only on the live prompt; `hints` toggles it)
-    __pink_hints
-
-    # prompt char: pink when ok, red after failure
+    # ── line 3: ╰─▶  (pink when ok, red after failure)
+    echo -n $frame'╰─'
     if test $last_status -eq 0
-        set_color $pink_rose
+        set_color --bold $neon_pink
     else
-        set_color $pink_red
+        set_color --bold $neon_red
     end
-    echo -n '❯ '
-    set_color normal
+    echo -n '▶ '$reset
 end

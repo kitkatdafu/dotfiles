@@ -14,7 +14,7 @@ install.sh   links everything into ~/.config
 ## Install
 
 ```sh
-git clone <this repo> ~/dotfiles
+git clone https://github.com/kitkatdafu/dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh            # all four; or e.g. `install.sh tmux nvim`
 ~/dotfiles/install.sh -n         # dry run first, if you like
 ~/dotfiles/install.sh --plugins  # also install the Neovim plugins pinned in lazy-lock.json

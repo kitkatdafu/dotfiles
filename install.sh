@@ -85,11 +85,14 @@ alacritty_font() {
   local local_toml=$DOTFILES/alacritty/local.toml
   [[ -e $local_toml ]] && return
   command -v fc-list >/dev/null || return 0 # macOS without fontconfig: skip
-  fc-list : family | grep -qi "PragmataPro" && return
-  local fam
+  # One family per line (fc-list joins a font's names with commas). Read it
+  # once: `fc-list | grep -q` would fail under pipefail when grep exits early.
+  local families fam
+  families=$(fc-list : family | tr , '\n')
+  grep -qi "PragmataPro" <<<"$families" && return
   for fam in "JetBrainsMono Nerd Font Mono" "JetBrainsMono Nerd Font" \
     "FiraCode Nerd Font Mono" "Hack Nerd Font Mono" "Symbols Nerd Font Mono"; do
-    if fc-list : family | grep -qxF "$fam"; then
+    if grep -qxF "$fam" <<<"$families"; then
       warn "alacritty: PragmataPro isn't installed; using \"$fam\" (alacritty/local.toml)"
       ((DRY)) && return
       cat >"$local_toml" <<EOF

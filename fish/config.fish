@@ -1,0 +1,120 @@
+# ── fish config · pink & minimal · macOS + Linux ─────────────────────────
+# Theme colours: conf.d/pink_theme.fish   Prompt: functions/fish_prompt.fish
+
+# ── Environment (all shells) ─────────────────────────────────────────────
+set -gx EDITOR nvim
+set -gx VISUAL $EDITOR
+set -gx PAGER less
+set -gx LESS -FRX
+set -gx MANPAGER "less -R --use-color -Dd+m -Du+b"
+
+# Homebrew (macOS Apple Silicon / Intel, or Linuxbrew)
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
+    if test -x $brew
+        $brew shellenv fish | source
+        break
+    end
+end
+
+# Extra paths: only added when they exist
+for p in ~/.local/bin ~/.cargo/bin ~/go/bin /opt/nvim /opt/nvim/bin
+    test -d $p; and fish_add_path -g $p
+end
+
+# ── micromamba (kept from your previous config) ──────────────────────────
+if test -x ~/.local/bin/micromamba
+    set -gx MAMBA_EXE ~/.local/bin/micromamba
+    set -gx MAMBA_ROOT_PREFIX ~/micromamba
+    set -g MAMBA_NO_PROMPT 1   # our prompt shows the env itself
+    $MAMBA_EXE shell hook --shell fish --root-prefix $MAMBA_ROOT_PREFIX | source
+end
+
+status is-interactive; or return
+
+# ── Interactive only below ───────────────────────────────────────────────
+set -g fish_greeting
+set -g fish_transient_prompt 1          # collapse old prompts to a single ❯
+set -g fish_prompt_pwd_dir_length 2     # ~/.co/fish
+set -g fish_prompt_pwd_full_dirs 2
+
+# ── Key bindings ─────────────────────────────────────────────────────────
+#   ctrl-f / →        accept full autosuggestion
+#   alt-f  / alt-→    accept one word of the suggestion
+#   ctrl-z            bring back last background job
+#   alt-s             prepend sudo (built in)
+#   alt-e / alt-v     edit command line in $EDITOR (built in)
+#   ctrl-r            fuzzy history (fzf if installed, else fish pager)
+bind ctrl-f accept-autosuggestion
+bind ctrl-z 'fg 2>/dev/null; commandline -f repaint'
+
+# ── Better tools, used only when installed ───────────────────────────────
+if command -q eza
+    set -l eza_opts --group-directories-first --icons=auto
+    alias ls "eza $eza_opts"
+    alias ll "eza -l --git --time-style=relative $eza_opts"
+    alias la "eza -la --git --time-style=relative $eza_opts"
+    alias lt "eza --tree --level=2 $eza_opts"
+else
+    if test (uname) = Darwin
+        alias ls 'ls -G'
+    else
+        alias ls 'ls --color=auto --group-directories-first'
+    end
+    alias ll 'ls -lh'
+    alias la 'ls -lAh'
+end
+
+command -q bat; and alias cat 'bat --paging=never --style=plain'
+command -q batcat; and not command -q bat; and alias cat 'batcat --paging=never --style=plain'
+command -q zoxide; and zoxide init fish --cmd cd | source
+
+if command -q fzf
+    set -gx FZF_DEFAULT_OPTS "--height=40% --layout=reverse --border=rounded --info=inline \
+--prompt='❯ ' --pointer='❯' --marker='♥' \
+--color=fg:#e8d3df,bg:-1,hl:#ff79c6,fg+:#ffffff,bg+:#3a2734,hl+:#ff79c6 \
+--color=info:#c9a0dc,prompt:#ff79c6,pointer:#ff5fa2,marker:#ff5fa2,spinner:#f5a9d0,header:#c9a0dc,border:#8a6a7e"
+    command -q fd; and set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --exclude .git'
+    fzf --fish 2>/dev/null | source     # ctrl-r history, ctrl-t files, alt-c cd
+end
+
+
+# ── Abbreviations (expand as you type, so history stays readable) ────────
+abbr -a -- - 'cd -'
+abbr -a .. 'cd ..'
+abbr -a ... 'cd ../..'
+abbr -a .... 'cd ../../..'
+abbr -a v nvim
+abbr -a md 'mkdir -p'
+abbr -a cp 'cp -iv'
+abbr -a mv 'mv -iv'
+abbr -a rm 'rm -I'
+abbr -a df 'df -h'
+abbr -a du 'du -sh'
+
+# git
+abbr -a g git
+abbr -a gs 'git status -sb'
+abbr -a ga 'git add'
+abbr -a gaa 'git add -A'
+abbr -a gc --set-cursor 'git commit -m "%"'
+abbr -a gca 'git commit --amend --no-edit'
+abbr -a gco 'git checkout'
+abbr -a gsw 'git switch'
+abbr -a gb 'git branch'
+abbr -a gd 'git diff'
+abbr -a gds 'git diff --staged'
+abbr -a gl 'git log --oneline --graph --decorate -20'
+abbr -a gp 'git push'
+abbr -a gpl 'git pull --rebase'
+abbr -a gst 'git stash'
+
+# !! → previous command, !$ → its last argument (bash muscle memory)
+function __last_history_item
+    echo $history[1]
+end
+function __last_history_arg
+    echo $history[1] | read -at tokens
+    echo $tokens[-1]
+end
+abbr -a !! --position anywhere --function __last_history_item
+abbr -a '!$' --position anywhere --function __last_history_arg

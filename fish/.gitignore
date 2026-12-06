@@ -1,0 +1,5 @@
+# machine-local universal variables (written by fish)
+fish_variables
+
+# machine-specific overrides
+conf.d/local.fish

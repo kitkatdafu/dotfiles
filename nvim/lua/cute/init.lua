@@ -1,56 +1,80 @@
 -- ============================================================================
--- "cute" — a Neovim port of WebFreak's "Cute Pink Light" VS Code theme.
--- Palette extracted from webfreak.cute-theme v0.0.4 (themes/cute.json):
---   • white background + pink UI chrome (the theme's identity)
---   • VS Code "Light+" syntax colors (what the theme actually ships)
--- Light theme. `:colorscheme cute`. Lualine theme: require("cute.lualine").
+-- "cute" — a dark pink Neovim colorscheme on the shared Rosé Petal palette.
+-- Colours come from lua/cute/palette.lua, generated from ../theme/palette.toml
+-- (the same palette alacritty, tmux and fish use). Edit colours there and run
+-- theme/build.py; this file only maps palette names to editor roles.
+-- Dark theme. `:colorscheme cute`. Lualine theme: require("cute.lualine").
 -- ============================================================================
 local M = {}
 
--- Palette --------------------------------------------------------------------
-M.palette = {
-  -- base / chrome (the "cute pink" identity)
-  bg = "#ffffff",
-  fg = "#333333",
-  bg_dim = "#fff7fa", -- near-white pink: floats, cursorline, menus
-  bg_alt = "#fceaf1", -- very light pink: sidebars, inactive tabs, statusline c
-  bg_pink = "#fcdee9", -- light pink: active tab, widgets, statusline b
-  pink = "#ff4574", -- hot pink: primary accent, statusline normal
-  rose = "#ff7ba2", -- rose: borders, insert mode, selection accent
-  pink_soft = "#ffb1b7", -- soft pink: line numbers, subtle borders
-  pink_mid = "#f4b4cc", -- medium pink: visual selection, pmenu sel
-  peach = "#ffd5bd", -- peach: search match, references
-  salmon = "#fac3c0", -- salmon: find highlight
-  plum = "#2e2638", -- dark plum: dark accents
-  purple = "#39007f", -- purple: command mode, special
-  purple2 = "#974283", -- muted purple: hints, comments-special
-  purple_dk = "#210049", -- dark purple: titles
-  faint = "#c8a9bd", -- faded pink-grey: unnecessary code / ghost text
+local c = require("cute.palette")
 
-  -- syntax (VS Code Light+, as shipped by the theme)
-  comment = "#008000", -- green
-  keyword = "#0000ff", -- blue: def/class/storage/builtins/self
-  control = "#af00db", -- purple: if/for/return/import control flow
-  string = "#a31515", -- dark red
-  number = "#098658", -- green
-  func = "#795e26", -- olive: functions, decorators
-  type = "#267f99", -- teal: types/classes/namespaces
-  variable = "#001080", -- navy: variables, params, attributes
-  constant = "#328267", -- teal-green: named constants / enum members
-  tag = "#800000", -- maroon: tags, markdown headings
-  attribute = "#ff0000", -- red: html attrs, escape sequences
-  regexp = "#811f3f",
-  operator = "#000000",
+-- Mix colour `a` into `b` (alpha 0..1): tinted backgrounds for diffs etc.
+local function blend(a, b, alpha)
+  local function rgb(h)
+    return tonumber(h:sub(2, 3), 16), tonumber(h:sub(4, 5), 16), tonumber(h:sub(6, 7), 16)
+  end
+  local ar, ag, ab = rgb(a)
+  local br, bg, bb = rgb(b)
+  local function mix(x, y)
+    return math.floor(x * alpha + y * (1 - alpha) + 0.5)
+  end
+  return ("#%02x%02x%02x"):format(mix(ar, br), mix(ag, bg), mix(ab, bb))
+end
+M.blend = blend
+
+-- Palette roles ---------------------------------------------------------------
+M.palette = {
+  -- base / chrome
+  bg = c.bg,
+  fg = c.fg,
+  bg_dim = c.mantle, -- floats, cursorline, menus
+  bg_alt = c.surface, -- sidebars, inactive tabs, statusline c
+  bg_pink = c.surface2, -- active tab, widgets, statusline b, references
+  pink = c.pink, -- primary accent, statusline normal
+  rose = c.magenta, -- borders, insert mode, selection accent
+  pink_soft = c.border, -- line numbers, subtle borders
+  pink_mid = c.surface2, -- visual selection, pmenu sel
+  peach = c.yellow, -- search match (dark text on it)
+  salmon = c.mauve, -- find highlight
+  plum = c.surface, -- dark accents
+  purple = c.lavender, -- command mode, special
+  purple2 = c.mauve, -- hints, secondary chrome
+  purple_dk = c.fg_bright, -- titles
+  faint = c.overlay, -- unnecessary code / ghost text
+  indent = c.surface, -- indent guides
+
+  -- syntax
+  comment = c.muted,
+  keyword = c.lavender, -- def/class/storage/builtins/self
+  control = c.magenta, -- if/for/return/import control flow
+  string = c.green,
+  number = c.orange,
+  func = c.blue, -- functions, decorators
+  type = c.cyan, -- types/classes/namespaces
+  variable = c.fg, -- variables, params, attributes
+  constant = c.orange, -- named constants / enum members
+  tag = c.pink, -- tags, markdown headings
+  attribute = c.lavender, -- html attrs, escape sequences
+  regexp = c.bright_cyan,
+  operator = c.blush,
 
   -- state
-  error = "#e51400",
-  warn = "#b8860b",
-  info = "#316bcd",
-  hint = "#974283",
-  add = "#587c0c",
-  change = "#a06000",
-  delete = "#ad0707",
+  error = c.red,
+  warn = c.yellow,
+  info = c.blue,
+  hint = c.lavender,
+  add = c.green,
+  change = c.yellow,
+  delete = c.red,
+
+  -- tinted backgrounds
+  diff_add = blend(c.green, c.bg, 0.18),
+  diff_change = blend(c.blue, c.bg, 0.14),
+  diff_delete = blend(c.red, c.bg, 0.18),
+  diff_text = blend(c.blue, c.bg, 0.32),
 }
+M.ansi = c
 
 function M.load()
   local p = M.palette
@@ -61,7 +85,7 @@ function M.load()
     vim.cmd("syntax reset")
   end
   vim.o.termguicolors = true
-  vim.o.background = "light"
+  vim.o.background = "dark"
   vim.g.colors_name = "cute"
 
   local groups = {
@@ -90,7 +114,7 @@ function M.load()
     EndOfBuffer = { fg = p.bg_alt },
     Visual = { bg = p.pink_mid },
     VisualNOS = { bg = p.pink_mid },
-    Search = { fg = p.fg, bg = p.peach },
+    Search = { fg = p.bg, bg = p.peach },
     IncSearch = { fg = p.bg, bg = p.pink },
     CurSearch = { fg = p.bg, bg = p.pink },
     MatchParen = { bg = p.pink_mid, bold = true },
@@ -117,7 +141,7 @@ function M.load()
     Question = { fg = p.pink },
     Conceal = { fg = p.purple2 },
     QuickFixLine = { bg = p.pink_mid },
-    CuteYank = { fg = p.fg, bg = p.peach },
+    CuteYank = { fg = p.bg, bg = p.peach },
 
     -- Syntax (legacy groups) ----------------------------------------------
     Comment = { fg = p.comment, italic = true },
@@ -293,7 +317,7 @@ function M.load()
     -- LSP refs / hints -----------------------------------------------------
     LspReferenceText = { bg = p.bg_pink },
     LspReferenceRead = { bg = p.bg_pink },
-    LspReferenceWrite = { bg = p.peach },
+    LspReferenceWrite = { bg = p.bg_pink, underline = true },
     LspSignatureActiveParameter = { fg = p.pink, bold = true },
     LspInlayHint = { fg = p.purple2, bg = p.bg_alt, italic = true },
     LspCodeLens = { fg = p.purple2 },
@@ -308,10 +332,10 @@ function M.load()
     Added = { fg = p.add },
     Changed = { fg = p.change },
     Removed = { fg = p.delete },
-    DiffAdd = { bg = "#eaf3da" },
-    DiffChange = { bg = "#fdeede" },
-    DiffDelete = { fg = p.delete, bg = "#fbe0e0" },
-    DiffText = { bg = "#fcd0cc" },
+    DiffAdd = { bg = p.diff_add },
+    DiffChange = { bg = p.diff_change },
+    DiffDelete = { fg = p.delete, bg = p.diff_delete },
+    DiffText = { bg = p.diff_text },
 
     -- Telescope ------------------------------------------------------------
     TelescopeNormal = { fg = p.fg, bg = p.bg_dim },
@@ -353,7 +377,7 @@ function M.load()
     WhichKeyTitle = { fg = p.pink, bg = p.bg_dim, bold = true },
 
     -- indent-blankline -----------------------------------------------------
-    IblIndent = { fg = "#f6dde8" },
+    IblIndent = { fg = p.indent },
     IblScope = { fg = p.rose },
 
     -- gitsigns / trouble / oil --------------------------------------------
@@ -383,30 +407,20 @@ function M.load()
     DapBreakpointCondition = { fg = p.change },
     DapLogPoint = { fg = p.info },
     DapStopped = { fg = p.add },
-    DapStoppedLine = { bg = p.peach },
+    DapStoppedLine = { bg = p.diff_add },
   }
 
   for name, spec in pairs(groups) do
     vim.api.nvim_set_hl(0, name, spec)
   end
 
-  -- Terminal colors (pink-leaning ANSI from the theme).
-  vim.g.terminal_color_0 = p.fg
-  vim.g.terminal_color_8 = p.purple2
-  vim.g.terminal_color_1 = p.delete
-  vim.g.terminal_color_9 = p.error
-  vim.g.terminal_color_2 = p.add
-  vim.g.terminal_color_10 = p.number
-  vim.g.terminal_color_3 = p.change
-  vim.g.terminal_color_11 = p.warn
-  vim.g.terminal_color_4 = p.type
-  vim.g.terminal_color_12 = p.info
-  vim.g.terminal_color_5 = p.pink
-  vim.g.terminal_color_13 = p.rose
-  vim.g.terminal_color_6 = p.purple2
-  vim.g.terminal_color_14 = p.purple
-  vim.g.terminal_color_7 = p.fg
-  vim.g.terminal_color_15 = p.purple_dk
+  -- Terminal colours: the shared ANSI palette, so :terminal looks exactly
+  -- like alacritty.
+  local ansi = { "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white" }
+  for i, name in ipairs(ansi) do
+    vim.g["terminal_color_" .. (i - 1)] = c[name]
+    vim.g["terminal_color_" .. (i + 7)] = c["bright_" .. name]
+  end
 end
 
 return M

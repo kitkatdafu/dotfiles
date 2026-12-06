@@ -4,7 +4,7 @@
 --   • C/C++: clang or gcc · clang-format · lldb-dap/gdb      • Rust: cargo · rustfmt
 --   • Debug/Test: nvim-dap + neotest                         • Markdown: render-markdown
 --   • AI: GitHub Copilot — OFF unless vim.g.cute_copilot = true (or NVIM_COPILOT=1)
---   • Theme: "cute" (pink light port) + nyan-cat statusline
+--   • Theme: "cute" (dark Rosé Petal, shared with alacritty/tmux/fish) + nyan-cat statusline
 -- Entry point: sets leaders, loads config/, bootstraps lazy.nvim, applies theme.
 -- `:checkhealth cute` lists any missing prerequisite with the install command.
 -- ============================================================================
@@ -63,5 +63,5 @@ require("lazy").setup({
 })
 
 -- Apply the bespoke "cute" colorscheme (lua/cute/ + colors/cute.lua).
-vim.o.background = "light"
+vim.o.background = "dark"
 pcall(vim.cmd.colorscheme, "cute")

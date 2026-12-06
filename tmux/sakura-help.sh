@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
-# Sakura Velvet — Interactive Keybinding Cheatsheet Popup for Tmux
+# Rosé Petal — Interactive Keybinding Cheatsheet Popup for Tmux
 
-# 24-bit TrueColor ANSI escape helpers (Sakura Velvet palette)
+# Colours come from the shared Rosé Petal palette (theme.sh is generated from
+# ../theme/palette.toml), so this popup always matches the status bar.
+# shellcheck source=theme.sh
+source "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")/theme.sh"
+
+fg() { printf '\033[38;2;%d;%d;%dm' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
+bg() { printf '\033[48;2;%d;%d;%dm' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
+
 RST='\033[0m'
 BOLD='\033[1m'
-DIM='\033[2m'
-PINK='\033[38;2;255;143;171m'       # #ff8fab  Sakura pink
-HOT='\033[38;2;255;77;141m'         # #ff4d8d  Hot rose
-BLUSH='\033[38;2;255;194;209m'      # #ffc2d1  Blush pink
-PETAL='\033[38;2;255;240;245m'      # #fff0f5  Petal white
-ORCHID='\033[38;2;224;170;255m'     # #e0aaff  Soft orchid
-MUTED='\033[38;2;179;139;166m'      # #b38ba6  Dusty mauve
-BG_PILL='\033[48;2;61;41;66m'       # #3d2942  Keycap surface
-BG_HEAD='\033[48;2;255;143;171m'    # #ff8fab  Header pill bg
-INK='\033[38;2;30;21;32m'           # #1e1520  Dark ink
+PINK=$(fg "$THEME_PINK")
+HOT=$(fg "$THEME_HOT")
+BLUSH=$(fg "$THEME_BLUSH")
+PETAL=$(fg "$THEME_FG_BRIGHT")
+ORCHID=$(fg "$THEME_LAVENDER")
+MUTED=$(fg "$THEME_MUTED")
+BG_PILL=$(bg "$THEME_SURFACE2")
+BG_HEAD=$(bg "$THEME_PINK")
+INK=$(fg "$THEME_BG")
 
 key() {
   printf "${BG_PILL}${BLUSH}${BOLD} %-13s ${RST}" "$1"
@@ -28,7 +34,7 @@ section() {
   printf "  ${MUTED}────────────────────────────────────────────────────────────────────────${RST}\n"
 }
 
-printf "  ${BG_HEAD}${INK}${BOLD} ✿ SAKURA VELVET TMUX — EMACS-FRIENDLY KEYBINDINGS ${RST}  ${MUTED}Prefix:${RST} ${HOT}${BOLD}C-q${RST}\n"
+printf "  ${BG_HEAD}${INK}${BOLD} ✿ ROSÉ PETAL TMUX — EMACS-FRIENDLY KEYBINDINGS ${RST}  ${MUTED}Prefix:${RST} ${HOT}${BOLD}C-q${RST}\n"
 printf "  ${MUTED}Emacs keys (C-b/f/p/n, C-a/e, M-b/f, C-x, C-Space) pass through untouched.${RST}\n"
 
 section "PREFIX & CORE"

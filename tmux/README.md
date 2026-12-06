@@ -1,15 +1,10 @@
-# ✿ Sakura Velvet — Pink Tmux Theme (Emacs-Friendly)
+# ✿ Rosé Petal — Pink Tmux Theme (Emacs-Friendly)
 
 A TrueColor pink tmux configuration (`tmux 3.4+`) with Nerd Font rounded pills, Emacs-safe keybindings, a context-aware keybinding reminder bar, and an interactive cheatsheet popup.
 
 ## Installation
 
-Clone directly into `~/.config/tmux` (loaded automatically by tmux 3.1+ when `~/.tmux.conf` is not present):
-
-```bash
-git clone https://github.com/kitkatdafu/tmux.git ~/.config/tmux
-chmod +x ~/.config/tmux/sakura-help.sh
-```
+Part of the dotfiles repo: run `./install.sh tmux` from the repo root, which links `~/.config/tmux` here.
 
 Reload an existing tmux session with:
 
@@ -19,7 +14,8 @@ tmux source-file ~/.config/tmux/tmux.conf
 
 ## Features
 
-- **Sakura Velvet Palette**: Deep plum-velvet background (`#1e1520`), sakura pink accents (`#ff8fab`), hot rose prefix highlight (`#ff4d8d`), blush pink highlights (`#ffc2d1`), and soft orchid copy-mode badges (`#e0aaff`).
+- **Rosé Petal Palette** (shared with alacritty, Neovim and fish): plum-black background, pink accents, hot-pink prefix highlight, blush highlights and lavender copy-mode badges. `tmux.conf` loads `theme.conf` (generated from `../theme/palette.toml` by `theme/build.py`), then `main.conf` (everything else), then an optional untracked `local.conf`.
+- **Plays well with Neovim**: true colour, undercurl / coloured underlines (`usstyle`), focus events, passthrough and a 10 ms escape time.
 - **Emacs-Safe Keybindings**:
   - Prefix remapped from `C-b` to `C-q` (`C-q C-q` sends literal `C-q`).
   - Zero root-table overrides on `Ctrl` or `Meta` navigation keys.

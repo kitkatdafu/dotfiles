@@ -33,12 +33,12 @@ function __pink_hints
         test $width -gt 0; and set len (math $len + 3)
         test (math $width + $len) -gt $max; and break
         if test $width -gt 0
-            set_color $neon_violet --dim
+            set_color $theme_lavender --dim
             echo -n ' │ '
         end
-        set_color $neon_cyan
+        set_color $theme_cyan
         echo -n $key
-        set_color $neon_dim
+        set_color $theme_overlay
         echo -n " $label"
         set width (math $width + $len)
     end

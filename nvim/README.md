@@ -3,7 +3,7 @@
 **A Neovim 0.12 config for Python, C/C++ and Rust on Linux and macOS.** One key
 builds and runs whatever you're editing, errors land in the quickfix list at the
 exact spot, and a small hint box learns what you're likely to do next. It's all
-wrapped in a pink light theme with a Nyan-cat statusline.
+wrapped in a dark pink theme with a Nyan-cat statusline.
 
 It's hand-rolled, not a distro: about 7,600 lines of Lua, managed by
 [lazy.nvim](https://github.com/folke/lazy.nvim). Language servers, formatters and
@@ -36,14 +36,14 @@ The C/C++ and Rust keys use the same letters (`<leader>r` run, `<leader>t` test,
 - 🪟 Quick splits, tabs, and a bottom terminal that `~` toggles.
 - 🌳 Treesitter, Telescope, oil, gitsigns, which-key, Trouble, todo-comments, mini.\*. `<F1>` opens a cheatsheet of every key.
 
-> **Theme:** a faithful port of [webfreak's "Cute Pink Light"](https://marketplace.visualstudio.com/items?itemName=webfreak.cute-theme) VS Code theme.
+> **Theme:** `cute`, a dark pink colorscheme on the shared Rosé Petal palette, so the editor, tmux, alacritty and fish all match (`:terminal` uses the same 16 colours). It began as a port of [webfreak's "Cute Pink Light"](https://marketplace.visualstudio.com/items?itemName=webfreak.cute-theme).
 > **Nyan cat:** the position indicator is based on [nyan-modoki.vim](https://github.com/nefo-mi/nyan-modoki.vim) (a port of [nyan-mode.el](https://github.com/TeMPOraL/nyan-mode)).
 
 ## Quick start
 
 ```sh
 mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null           # keep your old config
-git clone https://github.com/kitkatdafu/nvim.git ~/.config/nvim
+./install.sh nvim   # from the dotfiles repo root; links ~/.config/nvim here
 nvim                                                        # plugins install on first launch
 ```
 
@@ -192,7 +192,7 @@ and Rust.
 ## First launch + verify
 
 ```sh
-git clone https://github.com/kitkatdafu/nvim.git ~/.config/nvim   # this repo IS the nvim config
+./install.sh nvim   # from the dotfiles repo root; links ~/.config/nvim here
 nvim                                          # lazy.nvim installs every plugin, then parsers build
 ```
 
@@ -616,8 +616,9 @@ colors/cute.lua          :colorscheme cute entrypoint
   automatically after the toolchain modules and before plugins, so it can flip
   `vim.g.cute_copilot`, set `vim.g.su99est = { … }`, and change
   `require("config.cc").settings` / `require("config.rust").settings`.
-- **Theme:** edit the palette in `lua/cute/init.lua`. Prefer a maintained theme?
-  Swap the `colorscheme` call in `init.lua` for catppuccin (latte) or rose-pine (dawn).
+- **Theme:** colours live in `../theme/palette.toml` (run `theme/build.py` to
+  regenerate `lua/cute/palette.lua`); `lua/cute/init.lua` maps them to highlight
+  roles. Prefer a maintained theme? Swap the `colorscheme` call in `init.lua`.
 - **More LSP servers:** add `vim.lsp.config(name, {...})` + `vim.lsp.enable(name)`
   in `lua/plugins/lsp.lua`.
 

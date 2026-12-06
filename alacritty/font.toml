@@ -1,0 +1,7 @@
+# Default font. Override per machine in local.toml (see alacritty.toml).
+[font]
+size        = 14
+normal      = { family = "PragmataPro Mono Liga", style = "Regular" }
+bold        = { family = "PragmataPro Mono Liga", style = "Bold" }
+italic      = { family = "PragmataPro Mono Liga", style = "Italic" }
+bold_italic = { family = "PragmataPro Mono Liga", style = "Bold Italic" }

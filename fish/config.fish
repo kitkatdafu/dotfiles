@@ -1,4 +1,4 @@
-# ── fish config · neon pink & minimal · macOS + Linux ─────────────────────────
+# ── fish config · Rosé Petal pink & minimal · macOS + Linux ─────────────────────────
 # Theme colours: conf.d/pink_theme.fish   Prompt: functions/fish_prompt.fish
 
 # ── Environment (all shells) ─────────────────────────────────────────────
@@ -65,15 +65,18 @@ else
     alias la 'ls -lAh'
 end
 
+# bat: the "ansi" theme uses the terminal's 16 colours = the shared palette
+set -gx BAT_THEME ansi
 command -q bat; and alias cat 'bat --paging=never --style=plain'
 command -q batcat; and not command -q bat; and alias cat 'batcat --paging=never --style=plain'
 command -q zoxide; and zoxide init fish --cmd cd | source
 
 if command -q fzf
+    # colours from the shared palette (conf.d/00_palette.fish)
     set -gx FZF_DEFAULT_OPTS "--height=40% --layout=reverse --border=rounded --info=inline \
 --prompt='▶ ' --pointer='▸' --marker='◆' \
---color=fg:#f3e8ff,bg:-1,hl:#ff2e97,fg+:#ffffff,bg+:#2b1240,hl+:#00e5ff \
---color=info:#9d6bff,prompt:#ff2e97,pointer:#00e5ff,marker:#fcee0a,spinner:#e14dd6,header:#9d6bff,border:#9d6bff,gutter:-1"
+--color=fg:#$theme_fg,bg:-1,hl:#$theme_pink,fg+:#$theme_fg_bright,bg+:#$theme_surface2,hl+:#$theme_hot \
+--color=info:#$theme_muted,prompt:#$theme_pink,pointer:#$theme_pink,marker:#$theme_lavender,spinner:#$theme_mauve,header:#$theme_lavender,border:#$theme_border,gutter:-1"
     command -q fd; and set -gx FZF_DEFAULT_COMMAND 'fd --type f --hidden --exclude .git'
     fzf --fish 2>/dev/null | source     # ctrl-r history, ctrl-t files, alt-c cd
 end

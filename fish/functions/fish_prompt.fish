@@ -3,14 +3,14 @@ function fish_prompt
 
     # transient prompt: previous lines collapse to a quiet ▶
     if contains -- --final-rendering $argv
-        set_color $neon_dim
+        set_color $theme_overlay
         echo -n '▶ '
         set_color normal
         return
     end
 
-    set -l frame (set_color $neon_violet)
-    set -l sep (set_color $neon_dim)' ⟩ '
+    set -l frame (set_color $theme_lavender)
+    set -l sep (set_color $theme_overlay)' ⟩ '
     set -l reset (set_color normal)
 
     echo
@@ -18,15 +18,15 @@ function fish_prompt
     # ── line 1: ╭─ [user@host ⟩] path [⟩ git] [⟩ env]
     echo -n $frame'╭─ '
     if set -q SSH_CONNECTION; or fish_is_root_user
-        set_color $neon_cyan
+        set_color $theme_cyan
         echo -n (whoami)
-        set_color $neon_dim
+        set_color $theme_overlay
         echo -n @
-        set_color $neon_violet
+        set_color $theme_lavender
         echo -n (prompt_hostname)$sep
     end
 
-    set_color --bold $neon_pink
+    set_color --bold $theme_pink
     echo -n (prompt_pwd)$reset
 
     set -l vcs (fish_git_prompt '%s' 2>/dev/null)
@@ -40,7 +40,7 @@ function fish_prompt
     end
     if test -n "$env"
         echo -n $sep
-        set_color $neon_magenta
+        set_color $theme_magenta
         echo -n "◆ $env"
     end
     echo $reset
@@ -51,9 +51,9 @@ function fish_prompt
     # ── line 3: ╰─▶  (pink when ok, red after failure)
     echo -n $frame'╰─'
     if test $last_status -eq 0
-        set_color --bold $neon_pink
+        set_color --bold $theme_pink
     else
-        set_color --bold $neon_red
+        set_color --bold $theme_red
     end
     echo -n '▶ '$reset
 end

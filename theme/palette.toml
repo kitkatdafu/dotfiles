@@ -1,0 +1,50 @@
+# ── Rosé Petal · the one palette for alacritty, tmux, neovim and fish ──────
+# Edit colours here, then run `theme/build.py` to regenerate:
+#   alacritty/theme.toml   tmux/theme.conf   tmux/theme.sh
+#   nvim/lua/cute/palette.lua   fish/conf.d/00_palette.fish
+# Each tool maps these *names* to its own roles in its own config, so a
+# name means the same thing everywhere (e.g. `pink` is the primary accent).
+
+name = "Rosé Petal"
+
+# Base: darkest → lightest
+[base]
+bg        = "#1c1419"  # editor / terminal background, also "ink" on pink pills
+mantle    = "#241a21"  # raised: status bars, floats, cursor line
+surface   = "#33232d"  # inactive pills, sidebars, colour column
+surface2  = "#4b2a3e"  # selection, active tab, keycap badges
+border    = "#5e4655"  # inactive borders, line numbers
+overlay   = "#7d6170"  # autosuggestions, ghost text, unused code
+muted     = "#a88b99"  # comments, hints, secondary text
+fg        = "#f3dde7"  # body text
+fg_bright = "#fff4f8"  # emphasis, titles
+
+# Accents (UI chrome)
+[accent]
+pink     = "#ff8fbd"  # primary: cursor, active window, prompt, normal mode
+hot      = "#ff5c9d"  # urgent: tmux prefix, search focus
+blush    = "#ffc2da"  # soft highlight: keys in hint bars, matches
+mauve    = "#d9a3bd"  # secondary: search matches, visual mode
+lavender = "#c9b8ff"  # alternate mode: copy/vi mode, keywords, command mode
+orange   = "#f8b89a"  # numbers / constants
+
+# ANSI 16 (terminal programs: eza, bat --theme=ansi, git, ls, …)
+[ansi]
+black   = "#33232d"
+red     = "#ff6f91"
+green   = "#a9dca8"
+yellow  = "#f6d6a0"
+blue    = "#a7b5f4"
+magenta = "#f78fc4"
+cyan    = "#93d8d4"
+white   = "#e6cfda"
+
+[ansi_bright]
+bright_black   = "#5e4655"
+bright_red     = "#ff92ab"
+bright_green   = "#c3ebbf"
+bright_yellow  = "#fbe5bd"
+bright_blue    = "#c4cdfa"
+bright_magenta = "#ffb3d8"
+bright_cyan    = "#b4e8e4"
+bright_white   = "#fff4f8"

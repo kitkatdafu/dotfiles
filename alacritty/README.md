@@ -2,14 +2,14 @@
 
 A minimal, dark pink [Alacritty](https://alacritty.org) config called **Rosé Petal**. One file works on both macOS and Linux.
 
-- **Font:** PragmataPro Mono Liga, size 14
-- **Colours:** plum-black background, blush-pink text and cursor, pastel colours for the rest
+- **Font:** PragmataPro Mono Liga, size 14 (`font.toml`; machines without it get a Nerd Font via an untracked `local.toml` written by `install.sh`)
+- **Colours:** the shared Rosé Petal palette (`theme.toml`, generated from `../theme/palette.toml`, also used by tmux, Neovim and fish)
 - **Window:** fully opaque, no title bar, padded
 
 ## Install
 
 ```sh
-git clone https://github.com/kitkatdafu/alacritty.git ~/.config/alacritty
+./install.sh alacritty   # from the dotfiles repo root; links ~/.config/alacritty here
 ```
 
 PragmataPro Mono Liga has to be installed separately. It's a commercial font.

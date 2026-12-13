@@ -1,4 +1,4 @@
-# ── Rosé Petal · the one palette for alacritty, tmux, neovim and fish ──────
+# ── Rosé Petal (light) · the one palette for alacritty, tmux, neovim and fish ──────
 # Edit colours here, then run `theme/build.py` to regenerate:
 #   alacritty/theme.toml   tmux/theme.conf   tmux/theme.sh
 #   nvim/lua/cute/palette.lua   fish/conf.d/00_palette.fish
@@ -7,44 +7,45 @@
 
 name = "Rosé Petal"
 
-# Base: darkest → lightest
+# Base: lightest → darkest (light theme: bg is the page, fg the ink)
 [base]
-bg        = "#1c1419"  # editor / terminal background, also "ink" on pink pills
-mantle    = "#241a21"  # raised: status bars, floats, cursor line
-surface   = "#33232d"  # inactive pills, sidebars, colour column
-surface2  = "#4b2a3e"  # selection, active tab, keycap badges
-border    = "#5e4655"  # inactive borders, line numbers
-overlay   = "#7d6170"  # autosuggestions, ghost text, unused code
-muted     = "#a88b99"  # comments, hints, secondary text
-fg        = "#f3dde7"  # body text
-fg_bright = "#fff4f8"  # emphasis, titles
+bg        = "#fff7fa"  # editor / terminal background, also "ink" on accent pills
+mantle    = "#fbebf2"  # raised: status bars, floats, cursor line
+surface   = "#f5dde8"  # inactive pills, sidebars, colour column
+surface2  = "#f0c6d9"  # selection, active tab, keycap badges
+border    = "#d4a9bd"  # inactive borders, line numbers
+overlay   = "#a98597"  # autosuggestions, ghost text, unused code
+muted     = "#86617a"  # comments, hints, secondary text
+fg        = "#4a2a3c"  # body text
+fg_bright = "#2b1222"  # emphasis, titles
 
 # Accents (UI chrome)
 [accent]
-pink     = "#ff8fbd"  # primary: cursor, active window, prompt, normal mode
-hot      = "#ff5c9d"  # urgent: tmux prefix, search focus
-blush    = "#ffc2da"  # soft highlight: keys in hint bars, matches
-mauve    = "#d9a3bd"  # secondary: search matches, visual mode
-lavender = "#c9b8ff"  # alternate mode: copy/vi mode, keywords, command mode
-orange   = "#f8b89a"  # numbers / constants
+pink     = "#c4346f"  # primary: cursor, active window, prompt, normal mode
+hot      = "#d01f55"  # urgent: tmux prefix, search focus
+blush    = "#b14f7c"  # soft highlight: keys in hint bars, matches
+mauve    = "#9c5a87"  # secondary: search matches, visual mode
+lavender = "#7558c9"  # alternate mode: copy/vi mode, keywords, command mode
+orange   = "#ab531d"  # numbers / constants
 
-# ANSI 16 (terminal programs: eza, bat --theme=ansi, git, ls, …)
+# ANSI 16 (terminal programs: eza, bat --theme=ansi, git, ls, …). Deep enough to
+# read on the light background; `white` is a soft grey so "white" text stays visible.
 [ansi]
-black   = "#33232d"
-red     = "#ff6f91"
-green   = "#a9dca8"
-yellow  = "#f6d6a0"
-blue    = "#a7b5f4"
-magenta = "#f78fc4"
-cyan    = "#93d8d4"
-white   = "#e6cfda"
+black   = "#4a2a3c"
+red     = "#cc2f59"
+green   = "#327c43"
+yellow  = "#946100"
+blue    = "#4862c4"
+magenta = "#bd3d8c"
+cyan    = "#177a7a"
+white   = "#c4adb9"
 
 [ansi_bright]
-bright_black   = "#5e4655"
-bright_red     = "#ff92ab"
-bright_green   = "#c3ebbf"
-bright_yellow  = "#fbe5bd"
-bright_blue    = "#c4cdfa"
-bright_magenta = "#ffb3d8"
-bright_cyan    = "#b4e8e4"
-bright_white   = "#fff4f8"
+bright_black   = "#86617a"
+bright_red     = "#de4570"
+bright_green   = "#4a9c5c"
+bright_yellow  = "#b67a00"
+bright_blue    = "#5a75da"
+bright_magenta = "#cc529d"
+bright_cyan    = "#1c8282"
+bright_white   = "#e8d6df"

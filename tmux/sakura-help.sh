@@ -30,17 +30,18 @@ row() {
 }
 
 section() {
-  printf "\n  ${PINK}${BOLD}✿ %s${RST}\n" "$1"
+  printf "\n  ${PINK}${BOLD}◆ %s${RST}\n" "$1"
   printf "  ${MUTED}────────────────────────────────────────────────────────────────────────${RST}\n"
 }
 
-printf "  ${BG_HEAD}${INK}${BOLD} ✿ ROSÉ PETAL TMUX — EMACS-FRIENDLY KEYBINDINGS ${RST}  ${MUTED}Prefix:${RST} ${HOT}${BOLD}C-q${RST}\n"
+printf "  ${BG_HEAD}${INK}${BOLD} ◆ ROSÉ PETAL TMUX — EMACS-FRIENDLY KEYBINDINGS ${RST}  ${MUTED}Prefix:${RST} ${HOT}${BOLD}C-q${RST}\n"
 printf "  ${MUTED}Emacs keys (C-b/f/p/n, C-a/e, M-b/f, C-x, C-Space) pass through untouched.${RST}\n"
 
 section "PREFIX & CORE"
 row "C-q"            "Prefix (frees C-b)"    "C-q C-q"        "Send literal C-q"
 row "C-q ?"          "Open this help popup"  "C-q H"          "Toggle bottom hint bar"
 row "C-q r"          "Reload tmux config"    "C-q d"          "Detach from session"
+row "C-q Z"          "Screensaver now"       "(idle 5 min)"   "Screensaver starts"
 
 section "PANES  (Emacs directions + Arrows, repeatable)"
 row "C-q | / v"      "Split side-by-side"      "C-q - / s"      "Split top / bottom"

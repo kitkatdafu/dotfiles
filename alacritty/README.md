@@ -1,10 +1,10 @@
 # alacritty
 
-A minimal, dark pink [Alacritty](https://alacritty.org) config called **Rosé Petal**. One file works on both macOS and Linux.
+A minimal, light pink [Alacritty](https://alacritty.org) config called **Rosé Petal**, with a cyberpunk HUD feel. One file works on both macOS and Linux.
 
 - **Font:** PragmataPro Mono Liga, size 14 (`font.toml`; machines without it get a Nerd Font via an untracked `local.toml` written by `install.sh`)
 - **Colours:** the shared Rosé Petal palette (`theme.toml`, generated from `../theme/palette.toml`, also used by tmux, Neovim and fish)
-- **Window:** fully opaque, no title bar, padded
+- **Window:** 92% opaque with background blur (blur on macOS and KDE Wayland only), no title bar, padded; blinking block cursor. For a solid window put `[window]` / `opacity = 1.0` in `local.toml`
 
 ## Install
 

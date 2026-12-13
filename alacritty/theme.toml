@@ -4,59 +4,59 @@
 draw_bold_text_with_bright_colors = false
 
 [colors.primary]
-background        = "#1c1419"
-foreground        = "#f3dde7"
-dim_foreground    = "#a88b99"
-bright_foreground = "#fff4f8"
+background        = "#fff7fa"
+foreground        = "#4a2a3c"
+dim_foreground    = "#86617a"
+bright_foreground = "#2b1222"
 
 [colors.cursor]
-text   = "#1c1419"
-cursor = "#ff8fbd"
+text   = "#fff7fa"
+cursor = "#c4346f"
 
 [colors.vi_mode_cursor]
-text   = "#1c1419"
-cursor = "#c9b8ff"
+text   = "#fff7fa"
+cursor = "#7558c9"
 
 [colors.selection]
 text       = "CellForeground"
-background = "#4b2a3e"
+background = "#f0c6d9"
 
 [colors.search.matches]
-foreground = "#1c1419"
-background = "#d9a3bd"
+foreground = "#fff7fa"
+background = "#9c5a87"
 
 [colors.search.focused_match]
-foreground = "#1c1419"
-background = "#ff5c9d"
+foreground = "#fff7fa"
+background = "#d01f55"
 
 [colors.hints.start]
-foreground = "#1c1419"
-background = "#f6d6a0"
+foreground = "#fff7fa"
+background = "#946100"
 
 [colors.hints.end]
-foreground = "#1c1419"
-background = "#d9a3bd"
+foreground = "#fff7fa"
+background = "#9c5a87"
 
 [colors.footer_bar]
-foreground = "#f3dde7"
-background = "#33232d"
+foreground = "#4a2a3c"
+background = "#f5dde8"
 
 [colors.normal]
-black   = "#33232d"
-red     = "#ff6f91"
-green   = "#a9dca8"
-yellow  = "#f6d6a0"
-blue    = "#a7b5f4"
-magenta = "#f78fc4"
-cyan    = "#93d8d4"
-white   = "#e6cfda"
+black   = "#4a2a3c"
+red     = "#cc2f59"
+green   = "#327c43"
+yellow  = "#946100"
+blue    = "#4862c4"
+magenta = "#bd3d8c"
+cyan    = "#177a7a"
+white   = "#c4adb9"
 
 [colors.bright]
-black   = "#5e4655"
-red     = "#ff92ab"
-green   = "#c3ebbf"
-yellow  = "#fbe5bd"
-blue    = "#c4cdfa"
-magenta = "#ffb3d8"
-cyan    = "#b4e8e4"
-white   = "#fff4f8"
+black   = "#86617a"
+red     = "#de4570"
+green   = "#4a9c5c"
+yellow  = "#b67a00"
+blue    = "#5a75da"
+magenta = "#cc529d"
+cyan    = "#1c8282"
+white   = "#e8d6df"

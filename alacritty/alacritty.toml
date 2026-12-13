@@ -1,5 +1,5 @@
 # ── Alacritty · Rosé Petal ─────────────────────────────────────────────
-# Minimal dark-pink theme. Shared between macOS and Linux.
+# Light pink theme with a cyberpunk HUD feel. Shared between macOS and Linux.
 # The shell is the account's login shell (fish), so no per-OS path is needed.
 
 [general]
@@ -21,8 +21,9 @@ TERM = "xterm-256color"
 
 [window]
 decorations     = "None"
-opacity         = 1.0
-padding         = { x = 14, y = 12 }
+opacity         = 0.92       # a little see-through; set 1.0 in local.toml for solid
+blur            = true       # frosted glass behind it (macOS, KDE Wayland; ignored elsewhere)
+padding         = { x = 18, y = 14 }
 dynamic_padding = true
 option_as_alt   = "Both"   # macOS: Option acts as Alt/Meta (ignored on Linux)
 
@@ -30,7 +31,9 @@ option_as_alt   = "Both"   # macOS: Option acts as Alt/Meta (ignored on Linux)
 history = 10000
 
 [cursor]
-style            = { shape = "Block", blinking = "Off" }
+style            = { shape = "Block", blinking = "On" }
+blink_interval   = 600
+blink_timeout    = 0        # never stop blinking
 unfocused_hollow = true
 
 [mouse]

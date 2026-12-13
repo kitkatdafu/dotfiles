@@ -18,8 +18,9 @@ return {
       options = {
         theme = require("cute.lualine"),
         globalstatus = true,
-        section_separators = { left = "", right = "" },
-        component_separators = { left = "│", right = "│" },
+        -- angular HUD look: slanted section edges, thin slashes between components
+        section_separators = { left = "", right = "" },
+        component_separators = { left = "╱", right = "╱" },
         refresh = { statusline = 250 }, -- keeps the nyan cat animating
       },
       sections = {

@@ -34,7 +34,8 @@ end
 status is-interactive; or return
 
 # ── Interactive only below ───────────────────────────────────────────────
-set -g fish_greeting
+# greeting: the boot banner (functions/fish_greeting.fish); `boot off` disables it
+set -q pink_show_boot; or set -U pink_show_boot 1
 set -g fish_transient_prompt 1          # collapse old prompts to a single ▶
 set -g fish_prompt_pwd_dir_length 2     # ~/.co/fish
 set -g fish_prompt_pwd_full_dirs 2

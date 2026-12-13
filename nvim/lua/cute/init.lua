@@ -1,9 +1,9 @@
 -- ============================================================================
--- "cute" — a dark pink Neovim colorscheme on the shared Rosé Petal palette.
+-- "cute" — a light pink Neovim colorscheme on the shared Rosé Petal palette.
 -- Colours come from lua/cute/palette.lua, generated from ../theme/palette.toml
 -- (the same palette alacritty, tmux and fish use). Edit colours there and run
 -- theme/build.py; this file only maps palette names to editor roles.
--- Dark theme. `:colorscheme cute`. Lualine theme: require("cute.lualine").
+-- Light theme. `:colorscheme cute`. Lualine theme: require("cute.lualine").
 -- ============================================================================
 local M = {}
 
@@ -35,9 +35,9 @@ M.palette = {
   rose = c.magenta, -- borders, insert mode, selection accent
   pink_soft = c.border, -- line numbers, subtle borders
   pink_mid = c.surface2, -- visual selection, pmenu sel
-  peach = c.yellow, -- search match (dark text on it)
+  peach = c.yellow, -- search match (bg-coloured text on it)
   salmon = c.mauve, -- find highlight
-  plum = c.surface, -- dark accents
+  plum = c.surface, -- tinted accents
   purple = c.lavender, -- command mode, special
   purple2 = c.mauve, -- hints, secondary chrome
   purple_dk = c.fg_bright, -- titles
@@ -85,7 +85,7 @@ function M.load()
     vim.cmd("syntax reset")
   end
   vim.o.termguicolors = true
-  vim.o.background = "dark"
+  vim.o.background = "light"
   vim.g.colors_name = "cute"
 
   local groups = {
@@ -397,6 +397,20 @@ function M.load()
     TodoFgFIX = { fg = p.error },
     TodoBgNOTE = { fg = p.bg, bg = p.add, bold = true },
     TodoFgNOTE = { fg = p.add },
+
+    -- start screen (lua/cute/start.lua): logo gradient + HUD panel --------
+    CuteStartLogo1 = { fg = c.hot, bold = true },
+    CuteStartLogo2 = { fg = c.pink, bold = true },
+    CuteStartLogo3 = { fg = c.magenta, bold = true },
+    CuteStartLogo4 = { fg = c.blush, bold = true },
+    CuteStartLogo5 = { fg = c.mauve, bold = true },
+    CuteStartLogo6 = { fg = c.lavender, bold = true },
+    CuteStartDim = { fg = p.comment },
+    CuteStartFrame = { fg = c.border },
+    CuteStartTitle = { fg = c.hot, bold = true },
+    CuteStartLabel = { fg = c.lavender, bold = true },
+    CuteStartValue = { fg = p.fg },
+    CuteStartKey = { fg = c.pink, bold = true },
 
     -- nyan-cat statusline component ---------------------------------------
     CuteNyanBar = { fg = p.pink, bg = p.bg_alt },

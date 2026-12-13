@@ -2,10 +2,11 @@ function fish_right_prompt
     set -l last_status $status
     contains -- --final-rendering $argv; and return
 
+    # Slanted pills like the tmux status bar: exit code · duration · jobs · clock
+
     # exit code of failed command
     if test $last_status -ne 0
-        set_color $theme_red
-        echo -n "✗ $last_status "
+        __pink_pill $theme_red $theme_bg "✗ $last_status" --bold
     end
 
     # duration of last command, if it took > 2s
@@ -19,18 +20,14 @@ function fish_right_prompt
         else
             set out {$secs}s
         end
-        set_color $theme_lavender
-        echo -n "⧗ $out "
+        __pink_pill $theme_surface $theme_lavender "⧗ $out"
     end
 
     # background jobs
     if jobs -q
-        set_color $theme_cyan
-        echo -n '⚙ '
+        __pink_pill $theme_surface $theme_cyan "⚙ "(jobs | count)
     end
 
-    # clock
-    set_color $theme_overlay
-    echo -n (date +%H:%M)
-    set_color normal
+    # clock (tmux's clock pill)
+    __pink_pill $theme_surface2 $theme_lavender (date +%H:%M)
 end

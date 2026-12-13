@@ -7,7 +7,7 @@ Guidance for AI assistants working in this Neovim configuration.
 A hand-rolled (not a distro) Neovim 0.12+ config for **Python**, **C/C++** and
 **Rust**, on **Linux and macOS** alike, managed by **lazy.nvim**, designed to be
 **uv-native**, with **GitHub Copilot available but OFF by default**, and themed with a
-bespoke **`cute`** pink-light colorscheme + a Nyan-cat statusline.
+bespoke **`cute`** pink-light colorscheme + a Nyan-cat statusline + a HUD start screen.
 
 ## Architecture
 
@@ -37,6 +37,8 @@ lua/cute/init.lua           colorscheme: palette + load() (sets all highlights)
 lua/cute/lualine.lua        lualine theme table (reads cute.palette)
 lua/cute/nyan.lua           width-capped animated nyan statusline component
 lua/cute/cheatsheet.lua     <F1> floating keymap cheatsheet
+lua/cute/start.lua          start screen for a bare `nvim` (scratch buffer, no plugin;
+                            vim.g.cute_start = false disables; CuteStart* groups in init.lua)
 lua/cute/health.lua         :checkhealth cute — every prerequisite + per-OS install command
 lua/su99est/                next-action hints (local plugin, virtual lazy spec in
                             plugins/su99est.lua): state.lua (snapshot + tags +
@@ -136,8 +138,9 @@ code is lua/su99est/).
   vim-table-mode, optional marksman. The image pipeline (snacks.image, image.nvim,
   pdflatex/ImageMagick/kitty graphics) and Jupyter (molten, jupytext) were removed
   on purpose — don't re-add them unless asked.
-- **Theme is light by design.** `lua/cute/` is a faithful port of webfreak's
-  "Cute Pink Light" VS Code theme (white bg + pink chrome + Light+ syntax).
+- **Theme is light by design.** `lua/cute/` began as a port of webfreak's "Cute Pink
+  Light"; its colours come from `cute.palette`, generated from `../theme/palette.toml`
+  (light Rosé Petal). Change colours there, not in `cute/init.lua`.
 - **nyan statusline** uses `lua/cute/nyan.lua` (capped width); the real
   `nyan-modoki.vim` is installed but its full-width `g:NyanModoki()` is not used in
   lualine on purpose (it sizes to winwidth/2).

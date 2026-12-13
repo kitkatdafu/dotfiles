@@ -26,6 +26,7 @@ local PROJECT_MARKERS = {
   { "cmake", "CMakeLists.txt" },
   { "uv", "pyproject.toml" },
   { "make", "Makefile" },
+  { "ninja", "build.ninja" },
   { "git", ".git" },
 }
 

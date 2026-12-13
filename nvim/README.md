@@ -18,7 +18,7 @@ and prints the install command for your OS (apt, dnf, pacman or brew).
 |---------------------|-------------------------------------------|--------------------------------------------------|----------------------------------------------------------|
 | **Language server** | [pyrefly](https://github.com/facebook/pyrefly) (types) + [ruff](https://docs.astral.sh/ruff/) (lint, fixes) | clangd with clang-tidy | rust-analyzer, clippy on save |
 | **Format on save**  | ruff                                      | clang-format (Google style)                      | rustfmt                                                  |
-| **`<leader>rr`**    | `uv run` the file                         | compile & run one file, or a CMake / Makefile project | `cargo build`, then run the right binary; a lone `.rs` goes through `rustc` |
+| **`<leader>rr`**    | `uv run` the file                         | compile & run one file, or a CMake / Makefile / Ninja project | `cargo build`, then run the right binary; a lone `.rs` goes through `rustc` |
 | **Style lint**      | ruff                                      | cpplint (Google C++ style), on open and save     | clippy                                                   |
 | **Build errors**    | —                                         | quickfix, typed errors and warnings              | quickfix from cargo's JSON, followed out of macros       |
 | **Tests**           | [neotest](https://github.com/nvim-neotest/neotest) + pytest | ctest                                     | `cargo test`, the test under the cursor via rust-analyzer |
@@ -69,7 +69,7 @@ Nothing marked *optional* is needed to start Neovim.
 |------|------------|---|
 | **Neovim ≥ 0.12** | everything (nvim-treesitter `main` branch) | required |
 | **git, curl, unzip** | lazy.nvim clones plugins; blink.cmp downloads its matcher | required |
-| **C compiler + make** | builds treesitter parsers and telescope-fzf-native | required |
+| **C compiler + make** | builds treesitter parsers and telescope-fzf-native; `make` also builds Makefile projects | required |
 | **tree-sitter CLI ≥ 0.26.1** | syntax parsers (`main` compiles every parser locally) | required |
 | **ripgrep**, **fd** | Telescope live grep / find files | required / recommended |
 | **A Nerd Font** | icons | recommended |
@@ -78,7 +78,7 @@ Nothing marked *optional* is needed to start Neovim.
 | **clangd**, **clang-format** | C/C++ LSP + formatting | for C/C++ |
 | **cpplint** | C++ style lint (Google style) | for C++ |
 | **gdb ≥ 14** *or* **lldb-dap** *or* **codelldb** | debugging C/C++/Rust | for debugging |
-| **cmake** (+ **ninja**) | CMake projects + ctest | optional |
+| **cmake**, **ninja** | C/C++ projects: `cmake` for `CMakeLists.txt` (+ ctest), `ninja` for `build.ninja` and faster CMake builds — see [Build tools](#build-tools) | for C/C++ projects |
 | **rustup** → cargo, rustc, rust-analyzer, rust-src, clippy, rustfmt | Rust | for Rust |
 | **marksman** | Markdown LSP (link/heading completion) | optional |
 | **Node.js ≥ 22** | GitHub Copilot — only if you enable it | optional |
@@ -106,8 +106,8 @@ sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
 #    (ARM: nvim-linux-arm64.tar.gz)  …or the snap:  sudo snap install nvim --classic
 
-# 3. C / C++: gcc/g++ came with build-essential; add the language server,
-#    formatter, debugger and (optionally) CMake.
+# 3. C / C++: gcc/g++ and make came with build-essential; add the language
+#    server, formatter, debugger and the cmake + ninja build tools.
 sudo apt install -y clangd clang-format gdb cmake ninja-build
 #    Optional: `clang` (preferred over gcc when present), `lldb`.
 #    Only the versioned binary installed (clangd-18, clang-format-18)? That's fine —
@@ -152,7 +152,7 @@ sudo dnf install gcc gcc-c++ make git curl unzip ripgrep fd-find wl-clipboard \
 sudo dnf install neovim      # check `nvim --version` is >= 0.12; otherwise use the tarball above
 ```
 
-`clang-tools-extra` provides both clangd and clang-format. cpplint comes from step 6 (`uv tool install cpplint`).
+`clang-tools-extra` provides both clangd and clang-format; `make` comes with the first line, `cmake` and `ninja-build` with the second. cpplint comes from step 6 (`uv tool install cpplint`).
 
 ### Arch
 
@@ -163,7 +163,7 @@ rustup default stable
 rustup component add rust-analyzer rust-src clippy rustfmt
 ```
 
-`clang` provides clangd and clang-format. Then steps 6–8 from Ubuntu (step 6 also installs cpplint).
+`clang` provides clangd and clang-format; `base-devel` includes `make`, and `cmake` / `ninja` are listed above. Then steps 6–8 from Ubuntu (step 6 also installs cpplint).
 
 ## Install — macOS
 
@@ -173,7 +173,7 @@ rustup component add rust-analyzer rust-src clippy rustfmt
 xcode-select --install
 
 # 2. Homebrew packages (https://brew.sh)
-brew install neovim ripgrep fd tree-sitter-cli cmake ninja
+brew install neovim ripgrep fd tree-sitter-cli cmake ninja   # cmake + ninja: C/C++ project builds
 #    `tree-sitter-cli`, not `tree-sitter` — the plain formula is library-only.
 brew install --cask font-jetbrains-mono-nerd-font   # then select it in your terminal
 
@@ -312,6 +312,28 @@ truth for how C/C++ is built, run and debugged (the mirror of `config/python.lua
 Linux, as Debian/Ubuntu's versioned LLVM binaries (`clangd-18`,
 `/usr/lib/llvm-18/bin/…`). The compiler is clang when installed, else gcc.
 
+### Build tools
+
+Each kind of project needs its build tool installed. Single files need only the
+compiler.
+
+| Project | Needs | Notes |
+|---------|-------|-------|
+| a lone `.c` / `.cpp` | clang or gcc | nothing else |
+| `CMakeLists.txt` | **cmake** (ships `ctest`); **ninja** recommended | with ninja installed, CMake projects are configured with `-G Ninja` (faster); without it, CMake writes Makefiles and needs **make** |
+| `Makefile` | **make** | |
+| `build.ninja` | **ninja** | for hand-written or generator-made (meson, gn) build files |
+
+| OS | Install |
+|----|---------|
+| macOS | `xcode-select --install` (clang, make) · `brew install cmake ninja` |
+| Ubuntu / Debian | `sudo apt install build-essential cmake ninja-build` |
+| Fedora | `sudo dnf install gcc-c++ make cmake ninja-build` |
+| Arch | `sudo pacman -S base-devel cmake ninja` |
+
+`:checkhealth cute` reports which of them are installed. When a build needs one
+that's missing, the error names the package to install.
+
 ### Compile & run: `<leader>rr`
 
 One key, and it does the right thing for the buffer you're in:
@@ -321,6 +343,12 @@ One key, and it does the right thing for the buffer you're in:
 | a lone `.c` / `.cpp` | compiles it to the cache dir (source tree stays clean) and runs it |
 | a `CMakeLists.txt` above it | configures if needed → builds → runs the executable target |
 | a `Makefile` above it | `make run` if that rule exists, else builds and runs the binary |
+| a `build.ninja` above it (no CMake) | `ninja run` if that target exists, else builds and runs the binary |
+
+A `CMakeLists.txt` wins over the others (CMake itself may write a `Makefile` or
+`build.ninja`), then a `Makefile`, then a `build.ninja`. `<leader>rb` builds,
+`<leader>rc` cleans (`cmake --build … --target clean`, `make clean`,
+`ninja -t clean`), `<leader>dR` debugs, and `:make` runs the same build.
 
 Compiler errors (clang's or gcc's, linker errors included) go to the **quickfix
 list**, typed and jumpable, with the cursor dropped on the first one. Output appears
@@ -339,7 +367,7 @@ Two conveniences for exercises and competitive programming: if a `<name>.in` (or
 <leader>ri   build & run with stdin…    <leader>ro   toggle Debug / Release
 <leader>rl   re-run the last command    <leader>rv   pick the language standard
 <leader>rq   build errors (quickfix)    <leader>rf   show the build settings
-<leader>rn   write a project .clangd    <leader>rP   scaffold a CMakeLists.txt
+<leader>rn   write a project .clangd    <leader>rP   scaffold + open a CMakeLists.txt
 <leader>rL   toggle cpplint (C++)
 <leader>tt   ctest (all)                <leader>tf   ctest — pick one test
 <leader>dR   build with -g & debug      <leader>cS / <M-o>   switch source ↔ header

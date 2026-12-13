@@ -180,7 +180,7 @@ local function check_core()
   else
     h.error("no C compiler — treesitter parsers and telescope-fzf-native are compiled locally", how("build"))
   end
-  require_tool("make", "build", "telescope-fzf-native's build step")
+  require_tool("make", "build", "telescope-fzf-native's build step and Makefile projects")
 
   local ts = vim.fn.exepath("tree-sitter")
   if ts == "" then
@@ -300,8 +300,8 @@ local function check_cc()
       }
     )
   end
-  optional_tool("cmake", "cmake", "CMake projects + ctest")
-  optional_tool("ninja", "cmake", "faster CMake builds (auto-detected)")
+  optional_tool("cmake", "cmake", "CMake projects (CMakeLists.txt) + ctest")
+  optional_tool("ninja", "cmake", "build.ninja projects, and faster CMake builds (auto-detected)")
 end
 
 local function check_rust()

@@ -8,8 +8,9 @@
 -- quickfix reporting and debugger discovery are shared with config/rust.lua.
 --
 -- Two modes, chosen per buffer, no configuration:
---   • project — the file sits under a CMakeLists.txt or a Makefile: build with
---               cmake/make, run a *target* (targets come from CMake's File API).
+--   • project — the file sits under a CMakeLists.txt, a Makefile or a
+--               build.ninja: build with cmake / make / ninja, run a *target*
+--               (CMake targets come from its File API).
 --   • single  — a lone .c/.cpp (exercises, scratch code, competitive
 --               programming): compiled straight to the cache dir and run.
 -- <leader>rr does the right one; <leader>rs always forces single-file.
@@ -338,13 +339,16 @@ function M.root(buf)
     "Makefile",
     "makefile",
     "GNUmakefile",
+    "build.ninja",
     "compile_commands.json",
     "compile_flags.txt",
     ".clangd",
   }) or bufdir(buf)
 end
 
---- "cmake" | "make" | "single" — which build path <leader>rr takes.
+--- "cmake" | "make" | "ninja" | "single" — which build path <leader>rr takes.
+--- A CMakeLists.txt wins (CMake may itself generate a build.ninja or Makefile);
+--- then a Makefile, then a hand-written (or meson/gn-generated) build.ninja.
 ---@return string
 function M.kind(buf)
   local start = bufpath(buf)
@@ -353,6 +357,9 @@ function M.kind(buf)
   end
   if vim.fs.root(start, { "Makefile", "makefile", "GNUmakefile" }) then
     return "make"
+  end
+  if vim.fs.root(start, { "build.ninja" }) then
+    return "ninja"
   end
   return "single"
 end
@@ -392,6 +399,7 @@ M.errorformat = table.concat({
   -- build-tool chatter. The ": " is load-bearing: a bare "%-Gmake%.%#" would
   -- silently swallow real diagnostics from a file named make_helpers.cpp.
   "%-G[%*[ 0-9]%%] %.%#",
+  "%-G[%*[0-9]/%*[0-9]] %.%#", -- ninja progress: [3/12] Building CXX object …
   "%-Gmake: %.%#",
   "%-Gmake[%*[0-9]]: %.%#",
   "%-Gninja: %.%#",
@@ -496,7 +504,20 @@ local function split_output(res)
   if vim.trim(text) == "" then
     text = res.stdout or ""
   end
-  return vim.split(text, "\n", { trimempty = true })
+  -- ninja (also under CMake) reports a failed edge as `FAILED: <outputs>`
+  -- followed by the exact command line it ran; neither is a diagnostic, and
+  -- the command line can't be told apart by errorformat, so drop the pair here.
+  local out, skip = {}, false
+  for _, line in ipairs(vim.split(text, "\n", { trimempty = true })) do
+    if line:match("^FAILED: ") then
+      skip = true
+    elseif skip then
+      skip = false
+    else
+      out[#out + 1] = line
+    end
+  end
+  return out
 end
 
 --- vim.system() reports a signal death (a sanitizer abort is SIGABRT) as
@@ -1243,6 +1264,98 @@ function M.run_make(opts)
 end
 
 -- ---------------------------------------------------------------------------
+-- 7b. Ninja projects (a build.ninja with no CMakeLists.txt above it)
+-- ---------------------------------------------------------------------------
+--- Does build.ninja declare this target (`build run: phony …`)? Only the root
+--- file is read; targets from `subninja`/`include` files aren't seen.
+local function ninja_has_target(root, target)
+  local fd = io.open(root .. "/build.ninja", "r")
+  if not fd then
+    return false
+  end
+  for line in fd:lines() do
+    if line:match("^build%s+" .. vim.pesc(target) .. "%s*:") then
+      fd:close()
+      return true
+    end
+  end
+  fd:close()
+  return false
+end
+
+local function have_ninja()
+  if vim.fn.executable("ninja") == 1 then
+    return true
+  end
+  vim.notify(
+    "ninja not found on $PATH — install it (brew install ninja / apt install ninja-build / dnf install ninja-build / pacman -S ninja)",
+    vim.log.levels.ERROR
+  )
+  return false
+end
+
+---@param done? fun()
+function M.build_ninja(done)
+  if not have_ninja() then
+    return
+  end
+  local root = M.root()
+  local argv = { "ninja", "-C", root, "-j", tostring(M.settings.jobs) }
+  echo("  ninja …")
+  vim.system(argv, { text = true, cwd = root }, function(res)
+    vim.schedule(function()
+      -- ninja runs every command from the build.ninja directory, so relative
+      -- diagnostic paths are re-anchored against it
+      finish_build(res, "ninja", done, root)
+    end)
+  end)
+end
+
+---@param opts? { args?: string, stdin?: string }
+function M.run_ninja(opts)
+  opts = opts or {}
+  if not have_ninja() then
+    return
+  end
+  local root = M.root()
+  -- Same rule as Make: a `run` target is the project's own way to run.
+  if ninja_has_target(root, "run") then
+    if (opts.args and opts.args ~= "") or opts.stdin then
+      vim.notify("`ninja run` owns the command line — args/stdin ignored", vim.log.levels.WARN)
+    end
+    terminal({ "ninja", "-C", root, "run" }, { cwd = root, title = "ninja run" })
+    return
+  end
+  M.build_ninja(function()
+    local bins = root_executables(root)
+    if #bins == 0 then
+      vim.notify("Built, but no executable found in " .. root, vim.log.levels.WARN)
+      return
+    end
+    local function launch(bin)
+      terminal(launch_cmd(bin.path, opts.args, opts.stdin), {
+        cwd = root,
+        title = vim.trim(bin.name .. " " .. (opts.args or "")) .. (opts.stdin and (" < " .. vim.fs.basename(opts.stdin)) or ""),
+        env = run_env(),
+      })
+    end
+    if #bins == 1 then
+      return launch(bins[1])
+    end
+    vim.ui.select(bins, {
+      prompt = "Binary to run:",
+      format_item = function(b)
+        return b.name
+      end,
+    }, function(choice)
+      if choice then
+        launch(choice)
+      end
+    end)
+  end)
+end
+
+-- ---------------------------------------------------------------------------
 -- 8. Dispatch — one key, right thing
 -- ---------------------------------------------------------------------------
 ---@param opts? { args?: string, stdin?: string }
@@ -1252,6 +1365,8 @@ function M.run(opts)
     M.run_cmake(opts)
   elseif kind == "make" then
     M.run_make(opts)
+  elseif kind == "ninja" then
+    M.run_ninja(opts)
   else
     M.run_single(opts)
   end
@@ -1263,6 +1378,8 @@ function M.build(done)
     M.build_cmake(done)
   elseif kind == "make" then
     M.build_make(done)
+  elseif kind == "ninja" then
+    M.build_ninja(done)
   else
     M.compile_single(done or function(bin)
       echo("  built " .. vim.fs.basename(bin))
@@ -1352,8 +1469,9 @@ function M.debug()
         launch(target.path, M.root())
       end)
     end, chosen_target[M.root()])
-  elseif M.kind() == "make" then
-    M.build_make(function()
+  elseif M.kind() == "make" or M.kind() == "ninja" then
+    local build = M.kind() == "make" and M.build_make or M.build_ninja
+    build(function()
       local bins = root_executables(M.root())
       if #bins == 0 then
         vim.notify("No executable found to debug", vim.log.levels.WARN)
@@ -1448,6 +1566,16 @@ function M.clean()
     else
       vim.notify("Makefile has no `clean` target", vim.log.levels.WARN)
     end
+  elseif kind == "ninja" then
+    if not have_ninja() then
+      return
+    end
+    -- `-t clean` removes every file the build graph says it produces
+    vim.system({ "ninja", "-C", M.root(), "-t", "clean" }, { text = true }, function(res)
+      vim.schedule(function()
+        vim.notify(res.code == 0 and "ninja: cleaned" or "ninja clean failed", res.code == 0 and vim.log.levels.INFO or vim.log.levels.ERROR)
+      end)
+    end)
   else
     local file = vim.api.nvim_buf_get_name(source_buf())
     if file ~= "" then
@@ -1587,7 +1715,8 @@ function M.init_project()
   local dir = bufdir()
   local path = dir .. "/CMakeLists.txt"
   if uv.fs_stat(path) then
-    vim.notify("CMakeLists.txt already exists", vim.log.levels.WARN)
+    vim.cmd.edit(vim.fn.fnameescape(path))
+    vim.notify("CMakeLists.txt already exists — opened it", vim.log.levels.WARN)
     return
   end
   local name = vim.fs.basename(dir):gsub("[^%w_]", "_")
@@ -1624,7 +1753,10 @@ target_compile_options(%s PRIVATE -Wall -Wextra -Wpedantic)
       gi:close()
     end
   end
-  vim.notify("wrote " .. path .. " — <leader>rg to configure", vim.log.levels.INFO)
+  -- Open it for review/editing. The source stays one <C-^> away; the <leader>r
+  -- keys are set in C/C++ buffers, so <leader>rg configures from there.
+  vim.cmd.edit(vim.fn.fnameescape(path))
+  vim.notify("wrote " .. path .. " — <C-^> back to the source, then <leader>rg to configure", vim.log.levels.INFO)
 end
 
 -- ---------------------------------------------------------------------------
@@ -1875,6 +2007,8 @@ vim.api.nvim_create_autocmd("FileType", {
       bo.makeprg = "cmake --build " .. vim.fn.fnameescape(M.build_dir(buf)) .. " -j " .. M.settings.jobs
     elseif kind == "make" then
       bo.makeprg = "make -C " .. vim.fn.fnameescape(M.root(buf)) .. " -j " .. M.settings.jobs
+    elseif kind == "ninja" then
+      bo.makeprg = "ninja -C " .. vim.fn.fnameescape(M.root(buf)) .. " -j " .. M.settings.jobs
     else
       local file = vim.api.nvim_buf_get_name(buf)
       if file ~= "" and SOURCE_FT[vim.bo[buf].filetype] then

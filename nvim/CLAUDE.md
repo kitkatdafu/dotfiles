@@ -23,7 +23,7 @@ lua/config/cc.lua           *** C/C++ integration: tool discovery ($PATH, xcrun 
                             gcc), project detection, quickfix errorformat, THE RUN
                             TERMINAL + build reporting (shared with rust.lua),
                             debugger discovery (lldb-dap / codelldb / gdb>=14),
-                            single-file + CMake + Makefile builds, ctest, .h sniffing,
+                            single-file + CMake + Makefile + Ninja builds, ctest, .h sniffing,
                             cindent, <leader>r keymaps ***
 lua/config/rust.lua         *** Rust integration: ~/.cargo/bin on PATH, rustup-proxy
                             aware tool lookup, cargo/rustc JSON diagnostics → quickfix,
@@ -188,6 +188,12 @@ code is lua/su99est/).
   The `": "` in `%-Gmake: %.%#` is required. GNU ld lines use `%\S%#ld: …` —
   **`%*/…` is invalid efm (E375) and makes `setqflist()` throw**, which broke every
   failed Linux build once. Test efm changes against real gcc *and* clang output.
+- **Project kind precedence: CMake → Make → Ninja** (`M.kind()`): CMake can generate
+  a Makefile or build.ninja itself, so a CMakeLists.txt always wins. Ninja runs
+  every command from the build.ninja directory → diagnostics are anchored to it.
+- **`split_output()` drops `FAILED: …` and the one command line after it** (ninja,
+  also under CMake); efm can't recognise an echoed compiler command. Ninja's `[n/m]`
+  progress lines are an efm `%-G` pattern next to Make's `[ 50%]` one.
 - **Quickfix titles start with `cc.QF_PREFIX` ("build: ")** — `close_quickfix()` only
   closes lists that carry it (C/C++ and Rust both use it).
 - **`-fno-sanitize-recover=undefined` is not optional** with `<leader>rz`. A signal
@@ -314,8 +320,10 @@ current OS (brew / apt / dnf / pacman). README → "Install" has them in order.
 - `uv`; `pyrefly`, `ruff` (`uv tool install …`); per project `debugpy`/`pytest`
 - C/C++: macOS → Xcode CLT only. Linux → `build-essential` (gcc), `clangd`,
   `clang-format`, `gdb` ≥ 14 (Ubuntu 24.04+; older → lldb/codelldb). Both OSes:
-  `cpplint` (`uv tool install cpplint`). Optional: cmake,
-  ninja, clang, `cmake-language-server`.
+  `cpplint` (`uv tool install cpplint`). Build tools per project kind: `cmake`
+  (CMakeLists.txt), `make` (Makefile, also CMake without ninja), `ninja`
+  (build.ninja, and CMake's preferred generator). Optional: clang,
+  `cmake-language-server`.
 - Rust: rustup + `rustup component add rust-analyzer rust-src clippy rustfmt`.
   Optional: codelldb on $PATH.
 - Optional: `marksman`, `lua-language-server`, `stylua`; Node ≥ 22 only if Copilot is

@@ -84,6 +84,7 @@ local INSTALL = {
   uv = { brew = "brew install uv", any = "curl -LsSf https://astral.sh/uv/install.sh | sh" },
   ruff = { any = "uv tool install ruff" },
   pyrefly = { any = "uv tool install pyrefly" },
+  cpplint = { brew = "brew install cpplint", any = "uv tool install cpplint" },
   clangd = {
     brew = "xcode-select --install",
     apt = "sudo apt install clangd clang-format",
@@ -242,6 +243,12 @@ local function check_cc()
     h.ok("clang-format: " .. fmt)
   else
     h.warn("clang-format not found — C/C++ buffers won't format on save", how("clangd"))
+  end
+  local lint = cc.cpplint()
+  if lint then
+    h.ok("cpplint: " .. lint)
+  else
+    h.warn("cpplint not found — C++ buffers get no Google-style lint", how("cpplint"))
   end
 
   -- Debian/Ubuntu trap: clang (and so clangd) uses the *newest* GCC under

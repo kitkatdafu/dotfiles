@@ -38,8 +38,10 @@ M.settings = {
   warnings = { "-Wall", "-Wextra", "-Wpedantic" },
   build_dir = "build", -- CMake binary dir, relative to the project root
   height = 15, -- height of the run split
-  indent = 4, -- shiftwidth for C/C++ buffers (matches the clang-format fallback)
-  column = 100, -- colorcolumn (matches the clang-format fallback ColumnLimit)
+  indent = 2, -- shiftwidth for C/C++ buffers (Google style, as the clang-format fallback)
+  column = 80, -- colorcolumn (Google style's ColumnLimit, also cpplint's line length)
+  cpplint = true, -- lint C++ buffers with cpplint (Google style) on open and save
+  cpplint_args = {}, -- extra cpplint flags, e.g. { "--filter=-legal/copyright" }
   jobs = (uv.available_parallelism and uv.available_parallelism()) or 4,
 }
 
@@ -186,6 +188,18 @@ end
 ---@return string|nil
 function M.clang_format()
   return M.tool("clang-format")
+end
+
+--- cpplint (Google's C++ style checker), or nil. `uv tool install cpplint`
+--- puts it in ~/.local/bin, which a GUI-launched Neovim may not have on $PATH.
+---@return string|nil
+function M.cpplint()
+  local path = vim.fn.exepath("cpplint")
+  if path ~= "" then
+    return path
+  end
+  local fallback = vim.fs.joinpath(vim.env.HOME or "", ".local/bin/cpplint")
+  return vim.fn.executable(fallback) == 1 and fallback or nil
 end
 
 --- Resolved lldb-dap path (also falls back to lldb-vscode on older LLVM).
@@ -1489,6 +1503,7 @@ function M.info()
     "build type  " .. M.settings.build_type,
     "sanitizers  " .. (M.settings.sanitize and "address,undefined" or "off"),
     "warnings    " .. table.concat(M.settings.warnings, " "),
+    "cpplint     " .. (not M.settings.cpplint and "off" or M.cpplint() or "not found"),
     "debugger    " .. ((M.debugger() or {}).command or "not found"),
   }
   if kind == "cmake" then
@@ -1610,6 +1625,82 @@ target_compile_options(%s PRIVATE -Wall -Wextra -Wpedantic)
     end
   end
   vim.notify("wrote " .. path .. " — <leader>rg to configure", vim.log.levels.INFO)
+end
+
+-- ---------------------------------------------------------------------------
+-- 9b. cpplint — Google C++ style checks as diagnostics (source "cpplint")
+-- ---------------------------------------------------------------------------
+-- No lint plugin: cpplint runs on the file *on disk* (its header-guard and
+-- include-order checks need the real path), on open and after each save, so
+-- its findings refer to the saved text. A CPPLINT.cfg in the project (filters,
+-- linelength, root) is honoured by cpplint itself. cpplint reports on stderr:
+--   /abs/path/foo.cc:12:  Missing space before {  [whitespace/braces] [5]
+local lint_ns = vim.api.nvim_create_namespace("cute_cpplint")
+local lint_jobs = {}
+
+--- Run cpplint on a C++ buffer and publish its findings. Silent when cpplint
+--- isn't installed, the setting is off, or the buffer has no file yet.
+---@param buf? integer
+function M.lint(buf)
+  buf = (buf == nil or buf == 0) and vim.api.nvim_get_current_buf() or buf
+  if not M.settings.cpplint or vim.bo[buf].filetype ~= "cpp" or vim.bo[buf].buftype ~= "" then
+    return
+  end
+  local file = vim.api.nvim_buf_get_name(buf)
+  local bin = M.cpplint()
+  if file == "" or not bin or not uv.fs_stat(file) then
+    return
+  end
+  if lint_jobs[buf] then
+    pcall(lint_jobs[buf].kill, lint_jobs[buf], 15) -- a newer save supersedes it
+  end
+  local argv = { bin, "--quiet" }
+  vim.list_extend(argv, M.settings.cpplint_args)
+  argv[#argv + 1] = file
+  local job
+  local ok = pcall(function()
+    job = vim.system(argv, { text = true, cwd = vim.fs.dirname(file) }, function(res)
+      vim.schedule(function()
+        if lint_jobs[buf] ~= job or not vim.api.nvim_buf_is_valid(buf) then
+          return
+        end
+        lint_jobs[buf] = nil
+        if res.signal ~= 0 then
+          return
+        end
+        local diags, prefix = {}, file .. ":"
+        for line in ((res.stderr or "") .. "\n" .. (res.stdout or "")):gmatch("[^\n]+") do
+          if line:sub(1, #prefix) == prefix then
+            local lnum, msg, cat, conf = line:sub(#prefix + 1):match("^(%d+):%s+(.-)%s+%[([^%]]+)%]%s+%[(%d)%]%s*$")
+            if lnum then
+              diags[#diags + 1] = {
+                lnum = math.max(tonumber(lnum) - 1, 0), -- file-level findings are reported at line 0
+                col = 0,
+                -- confidence 1–5: only the near-certain ones are warnings
+                severity = tonumber(conf) >= 4 and vim.diagnostic.severity.WARN or vim.diagnostic.severity.INFO,
+                message = msg,
+                code = cat,
+                source = "cpplint",
+              }
+            end
+          end
+        end
+        vim.diagnostic.set(lint_ns, buf, diags)
+      end)
+    end)
+  end)
+  lint_jobs[buf] = ok and job or nil
+end
+
+--- Turn cpplint on/off for this session (clears its diagnostics when off).
+function M.toggle_lint()
+  M.settings.cpplint = not M.settings.cpplint
+  if M.settings.cpplint then
+    M.lint()
+  else
+    vim.diagnostic.reset(lint_ns)
+  end
+  vim.notify("cpplint: " .. (M.settings.cpplint and "ON" or "OFF"), vim.log.levels.INFO)
 end
 
 -- ---------------------------------------------------------------------------
@@ -1820,6 +1911,29 @@ vim.api.nvim_create_autocmd("FileType", {
     map("<leader>tf", M.test_pick, "ctest — pick a test")
     -- debug — build with -g, then lldb-dap / codelldb / gdb (M.debugger())
     map("<leader>dR", M.debug, "Build & debug")
+
+    if vim.bo[buf].filetype == "cpp" then
+      map("<leader>rL", M.toggle_lint, "Toggle cpplint (Google style)")
+      M.lint(buf)
+    end
+  end,
+})
+
+-- After conform's format-on-save (BufWritePre), so cpplint sees the formatted file.
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = group,
+  desc = "cpplint the saved C++ file",
+  callback = function(ev)
+    if vim.bo[ev.buf].filetype == "cpp" then
+      M.lint(ev.buf)
+    end
+  end,
+})
+vim.api.nvim_create_autocmd("BufWipeout", {
+  group = group,
+  desc = "Forget a wiped buffer's cpplint job",
+  callback = function(ev)
+    lint_jobs[ev.buf] = nil
   end,
 })
 
@@ -1844,5 +1958,8 @@ command("CcClean", M.clean, { desc = "Clean build products (C/C++)" })
 command("CcInfo", M.info, { desc = "Show the C/C++ build settings" })
 command("CcClangd", M.write_clangd_config, { desc = "Write a project .clangd (std + clang-tidy)" })
 command("CcInit", M.init_project, { desc = "Scaffold a CMakeLists.txt here" })
+command("CcLint", function()
+  M.lint()
+end, { desc = "cpplint this C++ file now (Google style)" })
 
 return M

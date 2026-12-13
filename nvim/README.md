@@ -17,8 +17,9 @@ and prints the install command for your OS (apt, dnf, pacman or brew).
 |                     | Python                                    | C / C++                                          | Rust                                                     |
 |---------------------|-------------------------------------------|--------------------------------------------------|----------------------------------------------------------|
 | **Language server** | [pyrefly](https://github.com/facebook/pyrefly) (types) + [ruff](https://docs.astral.sh/ruff/) (lint, fixes) | clangd with clang-tidy | rust-analyzer, clippy on save |
-| **Format on save**  | ruff                                      | clang-format                                     | rustfmt                                                  |
+| **Format on save**  | ruff                                      | clang-format (Google style)                      | rustfmt                                                  |
 | **`<leader>rr`**    | `uv run` the file                         | compile & run one file, or a CMake / Makefile project | `cargo build`, then run the right binary; a lone `.rs` goes through `rustc` |
+| **Style lint**      | ruff                                      | cpplint (Google C++ style), on open and save     | clippy                                                   |
 | **Build errors**    | —                                         | quickfix, typed errors and warnings              | quickfix from cargo's JSON, followed out of macros       |
 | **Tests**           | [neotest](https://github.com/nvim-neotest/neotest) + pytest | ctest                                     | `cargo test`, the test under the cursor via rust-analyzer |
 | **Debugger**        | debugpy                                   | lldb-dap, codelldb or gdb ≥ 14                   | codelldb, lldb-dap or rust-gdb                           |
@@ -75,6 +76,7 @@ Nothing marked *optional* is needed to start Neovim.
 | **Clipboard tool** | `wl-clipboard` (Wayland) or `xclip`/`xsel` (X11) — Linux only; SSH and tmux need none | recommended |
 | **uv**, **ruff**, **pyrefly** | Python: envs + running, lint/format, types | for Python |
 | **clangd**, **clang-format** | C/C++ LSP + formatting | for C/C++ |
+| **cpplint** | C++ style lint (Google style) | for C++ |
 | **gdb ≥ 14** *or* **lldb-dap** *or* **codelldb** | debugging C/C++/Rust | for debugging |
 | **cmake** (+ **ninja**) | CMake projects + ctest | optional |
 | **rustup** → cargo, rustc, rust-analyzer, rust-src, clippy, rustfmt | Rust | for Rust |
@@ -110,6 +112,7 @@ sudo apt install -y clangd clang-format gdb cmake ninja-build
 #    Optional: `clang` (preferred over gcc when present), `lldb`.
 #    Only the versioned binary installed (clangd-18, clang-format-18)? That's fine —
 #    the config finds versioned LLVM tools on its own.
+#    cpplint (Google C++ style lint) is installed with uv in step 6.
 
 # 4. Rust, via rustup (needs nothing from apt beyond step 1)
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -122,10 +125,12 @@ cargo install --locked tree-sitter-cli
 #    mkdir -p ~/.local/bin && curl -L https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-x64.gz \
 #      | gunzip > ~/.local/bin/tree-sitter && chmod +x ~/.local/bin/tree-sitter
 
-# 6. Python tooling (the uv installer puts ~/.local/bin on your PATH)
+# 6. Python tooling (the uv installer puts ~/.local/bin on your PATH),
+#    plus cpplint, the C++ style checker, which is a Python tool too
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv tool install ruff
 uv tool install pyrefly
+uv tool install cpplint
 
 # 7. A Nerd Font — then select "JetBrainsMono Nerd Font" in your terminal's settings
 mkdir -p ~/.local/share/fonts
@@ -147,7 +152,7 @@ sudo dnf install gcc gcc-c++ make git curl unzip ripgrep fd-find wl-clipboard \
 sudo dnf install neovim      # check `nvim --version` is >= 0.12; otherwise use the tarball above
 ```
 
-`clang-tools-extra` provides both clangd and clang-format.
+`clang-tools-extra` provides both clangd and clang-format. cpplint comes from step 6 (`uv tool install cpplint`).
 
 ### Arch
 
@@ -158,7 +163,7 @@ rustup default stable
 rustup component add rust-analyzer rust-src clippy rustfmt
 ```
 
-`clang` provides clangd and clang-format. Then steps 6–8 from Ubuntu.
+`clang` provides clangd and clang-format. Then steps 6–8 from Ubuntu (step 6 also installs cpplint).
 
 ## Install — macOS
 
@@ -177,10 +182,11 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 . "$HOME/.cargo/env"
 rustup component add rust-analyzer rust-src clippy rustfmt
 
-# 4. Python tooling
+# 4. Python tooling, plus cpplint (C++ style lint; `brew install cpplint` works too)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv tool install ruff
 uv tool install pyrefly
+uv tool install cpplint
 
 # 5. Optional: Markdown LSP
 brew install marksman
@@ -334,17 +340,18 @@ Two conveniences for exercises and competitive programming: if a `<name>.in` (or
 <leader>rl   re-run the last command    <leader>rv   pick the language standard
 <leader>rq   build errors (quickfix)    <leader>rf   show the build settings
 <leader>rn   write a project .clangd    <leader>rP   scaffold a CMakeLists.txt
+<leader>rL   toggle cpplint (C++)
 <leader>tt   ctest (all)                <leader>tf   ctest — pick one test
 <leader>dR   build with -g & debug      <leader>cS / <M-o>   switch source ↔ header
 ```
 
 Same thing as commands, for scripting: `:CcRun`, `:CcBuild`, `:CcDebug`, `:CcTest`,
-`:CcConfigure`, `:CcClean`, `:CcInfo`, `:CcClangd`, `:CcInit`.
+`:CcConfigure`, `:CcClean`, `:CcInfo`, `:CcClangd`, `:CcInit`, `:CcLint`.
 
 ### Defaults
 
 `-std=c++23` / `-std=c17` (clang ≥ 17 and gcc ≥ 11 accept both), `-Wall -Wextra
--Wpedantic`, `-g -O0`, 4-space indent, 100-column guide. `<leader>rf` prints the
+-Wpedantic`, `-g -O0`, 2-space indent, 80-column guide (Google style). `<leader>rf` prints the
 current settings; override them in `lua/config/local.lua`, e.g.
 `require("config.cc").settings.std.cpp = "c++20"`.
 
@@ -387,9 +394,33 @@ by hand.
 ### Formatting
 
 clang-format via conform, on save. A project `.clang-format` always wins; without
-one, the fallback matches this config's editor defaults (LLVM style, 4-space
-indent, 100 columns) so typing and formatting agree. Generate a project file with
-`clang-format -style='{BasedOnStyle: LLVM, IndentWidth: 4, ColumnLimit: 100}' --dump-config > .clang-format`.
+one, the fallback is the [Google C++ style](https://google.github.io/styleguide/cppguide.html)
+(2-space indent, 80 columns), which matches the editor's indent settings and what
+cpplint checks. Generate a project file with
+`clang-format -style=Google --dump-config > .clang-format`.
+
+### Style lint (cpplint)
+
+C++ buffers are checked with [cpplint](https://github.com/cpplint/cpplint), Google's
+style checker, when a file is opened and after every save (after formatting, so
+it sees the formatted file). Its findings are ordinary diagnostics with source
+`cpplint` and the check name as the code (`[whitespace/braces]`), so `]d`/`[d`,
+`<leader>x` and the sign column work as for clangd. Confidence 4–5 findings are
+warnings, lower ones info. It lints the saved file, so after edits the marks
+refer to the last save.
+
+Install it with `uv tool install cpplint` (or `brew install cpplint`); without it
+nothing is linted and nothing complains. `<leader>rL` toggles it for the session,
+`:CcLint` runs it now, and `require("config.cc").settings.cpplint = false` in
+`lua/config/local.lua` turns it off. Extra flags go in
+`settings.cpplint_args` (e.g. `{ "--filter=-legal/copyright" }`); per-project
+settings go in a `CPPLINT.cfg`, which cpplint reads itself:
+
+```
+set noparent
+filter=-legal/copyright,-build/c++11
+linelength=80
+```
 
 ### Indentation
 

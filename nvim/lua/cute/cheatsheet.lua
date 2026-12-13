@@ -66,6 +66,7 @@ local sections = {
     { "rv / rf", "Standard / show settings" },
     { "rq / rc", "Errors (quickfix) / clean" },
     { "rn / rP", "Write .clangd / CMakeLists" },
+    { "rL", "Toggle cpplint (C++)" },
     { "tt / tf", "ctest all / pick" },
     { "dR", "Build & debug" },
     { "cS / <M-o>", "Switch source ↔ header" },

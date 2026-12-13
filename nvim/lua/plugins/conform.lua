@@ -1,6 +1,7 @@
 -- Formatting — conform.nvim driving ruff (Python), clang-format (C/C++) and
 -- rustfmt (Rust), format-on-save. Order matters for Python: organize imports
--- first, then format. ruff must be on PATH; clang-format is found via config.cc
+-- first, then format. C/C++ fall back to Google style (see style_arg).
+-- ruff must be on PATH; clang-format is found via config.cc
 -- (off-PATH on macOS's Command Line Tools, versioned `clang-format-18` on
 -- Debian/Ubuntu); rustfmt via config.rust (which also skips a bare rustup proxy).
 return {
@@ -41,17 +42,18 @@ return {
     end
 
     -- Respect a project's own .clang-format; only when there isn't one, fall
-    -- back to a style that matches this config's editor defaults instead of
-    -- LLVM's 2-space/80-column one. (An inline -style= *overrides* a project
-    -- file, so it must only be passed when no such file exists.)
+    -- back to the Google C++ style (what cpplint checks), with the indent and
+    -- column taken from config.cc so typing and formatting agree. (An inline
+    -- -style= *overrides* a project file, so it must only be passed when no
+    -- such file exists.)
     local function style_arg(ctx)
       local found = vim.fs.find(".clang-format", { path = ctx.dirname, upward = true, type = "file" })[1]
       if found then
         return "-style=file"
       end
-      -- IndentCaseLabels matches the `:1s,=1s` cinoptions, so typing and
-      -- formatting agree about `case X:` instead of fighting on every save.
-      return ("-style={BasedOnStyle: LLVM, IndentWidth: %d, ColumnLimit: %d, IndentCaseLabels: true}"):format(
+      -- Google already sets IndentCaseLabels (matching the `:1s,=1s`
+      -- cinoptions) and AccessModifierOffset -1 (the `g0.5s` one at 2 spaces).
+      return ("-style={BasedOnStyle: Google, IndentWidth: %d, ColumnLimit: %d}"):format(
         cc.settings.indent,
         cc.settings.column
       )

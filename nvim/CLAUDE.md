@@ -77,7 +77,8 @@ code is lua/su99est/).
   `cc.launch_cmd`, `cc.report_build`, `cc.debugger(prefer)` — don't fork a second run
   window or debugger finder.
 - **Tool responsibilities are split:** pyrefly = types + hover; ruff = lint +
-  code actions + organize imports; conform = formatting (ruff, clang-format, rustfmt).
+  code actions + organize imports; conform = formatting (ruff, clang-format, rustfmt);
+  cpplint = C++ Google-style lint (`cc.lint()`, own diagnostic namespace).
   ruff's hover is disabled on attach (see `lua/plugins/lsp.lua`) — keep it that way.
 - **Diagnostics API:** use `vim.diagnostic.jump({count=…})`, not the deprecated
   `goto_next/goto_prev`. Use `vim.hl.on_yank`, not `vim.highlight.on_yank`.
@@ -209,6 +210,11 @@ code is lua/su99est/).
   exists.
 - **`.h` sniffing is deliberate** (Neovim resolves `.h` to cpp); the entry replaces
   the built-in, so it must always return a filetype.
+- **C/C++ style is Google**: `settings.indent = 2`, `column = 80`, clang-format's
+  fallback (no project `.clang-format`) is `BasedOnStyle: Google`, and cpplint
+  (`M.cpplint()`, also found in `~/.local/bin`) lints `cpp` buffers on FileType and
+  BufWritePost — on the *saved file*, not stdin, because its header-guard checks need
+  the real path. No nvim-lint: zero-new-plugins applies.
 - **conform entries for C/C++/Rust are functions** returning `{}` when the formatter
   is missing — the only fully silent path. clang-format's `range_args` override is
   required.
@@ -300,7 +306,8 @@ current OS (brew / apt / dnf / pacman). README → "Install" has them in order.
 - Linux clipboard: wl-clipboard or xclip/xsel (SSH/tmux need none)
 - `uv`; `pyrefly`, `ruff` (`uv tool install …`); per project `debugpy`/`pytest`
 - C/C++: macOS → Xcode CLT only. Linux → `build-essential` (gcc), `clangd`,
-  `clang-format`, `gdb` ≥ 14 (Ubuntu 24.04+; older → lldb/codelldb). Optional: cmake,
+  `clang-format`, `gdb` ≥ 14 (Ubuntu 24.04+; older → lldb/codelldb). Both OSes:
+  `cpplint` (`uv tool install cpplint`). Optional: cmake,
   ninja, clang, `cmake-language-server`.
 - Rust: rustup + `rustup component add rust-analyzer rust-src clippy rustfmt`.
   Optional: codelldb on $PATH.

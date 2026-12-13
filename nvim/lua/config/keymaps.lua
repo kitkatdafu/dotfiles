@@ -27,7 +27,12 @@ map("n", "<C-l>", "<C-w>l", { desc = "Go to right window" })
 map("n", "<leader>wv", "<cmd>vsplit<cr>", { desc = "Split window vertically" })
 map("n", "<leader>ws", "<cmd>split<cr>", { desc = "Split window horizontally" })
 map("n", "<leader>wc", "<cmd>close<cr>", { desc = "Close window" })
-map("n", "<leader>wo", "<cmd>only<cr>", { desc = "Close other windows" })
+-- <leader>wo cycles focus to the next window (like Emacs C-x o; <C-w>w built in);
+-- a count jumps to that window number (2<leader>wo → window 2).
+map("n", "<leader>wo", function()
+  vim.cmd((vim.v.count > 0 and vim.v.count or "") .. "wincmd w")
+end, { desc = "Focus next window" })
+map("n", "<leader>wO", "<cmd>only<cr>", { desc = "Close other windows" })
 
 -- Tabs  (<leader><Tab> = tabs;  gt / gT also switch tabs, built-in)
 map("n", "<leader><tab>n", "<cmd>tabnew<cr>", { desc = "New tab" })

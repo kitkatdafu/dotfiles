@@ -20,7 +20,8 @@ local sections = {
   { "▸ Windows · Tabs · Term", {
     { "<C-hjkl>", "Move between windows" },
     { "<leader>wv / ws", "Split vert / horizontal" },
-    { "<leader>wc / wo", "Close / only window" },
+    { "<leader>wo", "Focus next window" },
+    { "<leader>wc / wO", "Close / only window" },
     { "<leader><Tab>n", "New tab" },
     { "<leader><Tab>][", "Next / prev tab" },
     { "gt / gT", "Switch tab (built-in)" },

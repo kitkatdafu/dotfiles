@@ -5,7 +5,7 @@ My terminal setup in one repo: **alacritty** → **tmux** → **fish** → **neo
 ```
 alacritty/   terminal: font, window, keys            (README inside)
 tmux/        Emacs-friendly prefix C-q, pill status bar, hint bar
-fish/        framed prompt, abbreviations, fzf / eza / bat / zoxide
+fish/        framed prompt, abbreviations, eza / bat / rg as ls / cat / grep
 nvim/        Lua config: LSP, Rust, C/C++, Markdown, `cute` colorscheme
 theme/       palette.toml (the colours) + build.py (writes them out)
 install.sh   links everything into ~/.config
@@ -63,4 +63,4 @@ Each tool maps the names to its own roles in its own config (`fish/conf.d/pink_t
 
 ## Requirements
 
-alacritty 0.14+, tmux 3.4+, fish 4.1+, Neovim 0.12+, git. Optional: fzf, eza, bat, fd, zoxide. Python 3.11+ only to rebuild the theme.
+alacritty 0.14+, tmux 3.4+, fish 4.1+, Neovim 0.12+, git, and for fish eza, bat and ripgrep (`ls`, `cat`, `grep`). Optional: fzf, fd, zoxide. Python 3.11+ only to rebuild the theme. Install commands per OS are in [fish/README.md](fish/README.md#required-packages) and [nvim/README.md](nvim/README.md).

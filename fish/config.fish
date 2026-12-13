@@ -2,8 +2,10 @@
 # Theme colours: conf.d/pink_theme.fish   Prompt: functions/fish_prompt.fish
 
 # ── Environment (all shells) ─────────────────────────────────────────────
+# Neovim is the editor for everything that asks: git, sudoedit, crontab -e, alt-e.
 set -gx EDITOR nvim
 set -gx VISUAL $EDITOR
+set -gx SUDO_EDITOR $EDITOR
 set -gx PAGER less
 set -gx LESS -FRX
 set -gx MANPAGER "less -R --use-color -Dd+m -Du+b"
@@ -49,12 +51,21 @@ bind ctrl-f accept-autosuggestion
 bind ctrl-z 'fg 2>/dev/null; commandline -f repaint'
 
 # ── Better tools, used only when installed ───────────────────────────────
+# ls → eza (the maintained fork of exa), or exa itself; cat → bat; grep → ripgrep.
+# The real tools stay reachable as `command ls`, `command cat`, `command grep`.
 if command -q eza
     set -l eza_opts --group-directories-first --icons=auto
     alias ls "eza $eza_opts"
     alias ll "eza -l --git --time-style=relative $eza_opts"
     alias la "eza -la --git --time-style=relative $eza_opts"
     alias lt "eza --tree --level=2 $eza_opts"
+else if command -q exa
+    # exa has no --icons=auto or --time-style=relative
+    set -l exa_opts --group-directories-first
+    alias ls "exa $exa_opts"
+    alias ll "exa -l --git $exa_opts"
+    alias la "exa -la --git $exa_opts"
+    alias lt "exa --tree --level=2 $exa_opts"
 else
     if test (uname) = Darwin
         alias ls 'ls -G'
@@ -69,6 +80,9 @@ end
 set -gx BAT_THEME ansi
 command -q bat; and alias cat 'bat --paging=never --style=plain'
 command -q batcat; and not command -q bat; and alias cat 'batcat --paging=never --style=plain'
+# ripgrep: recursive, .gitignore-aware and smart-case. Note its flags differ from
+# grep's (-r is --replace, -E is --encoding); use `command grep` for real grep.
+command -q rg; and alias grep 'rg --smart-case'
 command -q zoxide; and zoxide init fish --cmd cd | source
 
 if command -q fzf

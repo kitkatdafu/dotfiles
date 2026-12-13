@@ -31,22 +31,46 @@ fish_update_completions   # build tab completions from your man pages
 
 Needs fish 4.1 or newer (for the transient prompt). Use a terminal with true colour.
 
-### Optional tools
+### Required packages
 
-These are used automatically once installed:
+| Package | Used for |
+|---|---|
+| [`fish`](https://fishshell.com) ≥ 4.1 | the shell |
+| [`neovim`](https://neovim.io) | `$EDITOR` / `$VISUAL` / `$SUDO_EDITOR`: git, `sudoedit`, `alt-e`, the `v` abbreviation |
+| [`eza`](https://github.com/eza-community/eza) | `ls`, `ll`, `la`, `lt` (tree), with icons and git status. eza is the maintained fork of `exa`; plain `exa` also works |
+| [`bat`](https://github.com/sharkdp/bat) | `cat`, with syntax highlighting (Debian/Ubuntu install it as `batcat`, which is found too) |
+| [`ripgrep`](https://github.com/BurntSushi/ripgrep) | `grep` (`rg --smart-case`) |
 
-| Tool | What you get |
+### Optional packages
+
+| Package | What you get |
 |---|---|
 | [`fzf`](https://github.com/junegunn/fzf) | `ctrl-r` fuzzy history, `ctrl-t` file picker, `alt-c` fuzzy cd |
 | [`zoxide`](https://github.com/ajeetdsouza/zoxide) | `cd` jumps to frequently used folders |
-| [`eza`](https://github.com/eza-community/eza) | nicer `ls`, `ll`, `la`, `lt` (tree) |
-| [`bat`](https://github.com/sharkdp/bat) | syntax-highlighted `cat` |
 | [`fd`](https://github.com/sharkdp/fd) | faster file search for fzf |
 
 ```sh
-brew install fzf zoxide eza bat fd     # macOS
-sudo apt install fzf zoxide eza bat fd-find   # Debian / Ubuntu
+# macOS
+brew install fish neovim eza bat ripgrep fzf zoxide fd
+# Debian 13 / Ubuntu 24.04+  (apt's neovim is too old for ../nvim: see its README)
+sudo apt install fish neovim eza bat ripgrep fzf zoxide fd-find
+# Fedora  (eza isn't packaged: `cargo install eza`)
+sudo dnf install fish neovim bat ripgrep fzf zoxide fd-find
+# Arch
+sudo pacman -S fish neovim eza bat ripgrep fzf zoxide fd
 ```
+
+Anything missing is skipped: without eza/exa, bat or ripgrep, `ls`, `cat` and `grep`
+are the system ones (with colour where possible).
+
+### ls, cat and grep
+
+`ls`, `cat` and `grep` are aliases, so they run eza, bat and ripgrep. The originals
+are still there as `command ls`, `command cat` and `command grep`; use them when you
+need exact POSIX behaviour, since ripgrep's flags differ from grep's (it searches
+folders recursively by default, `-r` means `--replace`, `-E` means `--encoding`).
+Scripts are unaffected: they run in non-interactive shells, where the aliases aren't
+defined.
 
 ## Key bindings
 

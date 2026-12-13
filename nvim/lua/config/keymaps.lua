@@ -33,6 +33,13 @@ map("n", "<leader>wo", function()
   vim.cmd((vim.v.count > 0 and vim.v.count or "") .. "wincmd w")
 end, { desc = "Focus next window" })
 map("n", "<leader>wO", "<cmd>only<cr>", { desc = "Close other windows" })
+-- <leader>w + h/j/k/l: focus the window to the left / below / above / right
+-- (same as <C-h/j/k/l> above; a count moves that many windows).
+for key, dir in pairs({ h = "left", j = "below", k = "above", l = "right" }) do
+  map("n", "<leader>w" .. key, function()
+    vim.cmd((vim.v.count > 0 and vim.v.count or "") .. "wincmd " .. key)
+  end, { desc = "Focus window " .. dir })
+end
 
 -- Tabs  (<leader><Tab> = tabs;  gt / gT also switch tabs, built-in)
 map("n", "<leader><tab>n", "<cmd>tabnew<cr>", { desc = "New tab" })

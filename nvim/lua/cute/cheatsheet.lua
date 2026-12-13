@@ -22,6 +22,7 @@ local sections = {
     { "<C-hjkl>", "Move between windows" },
     { "<leader>wv / ws", "Split vert / horizontal" },
     { "<leader>wo", "Focus next window" },
+    { "<leader>w hjkl", "Focus window ←↓↑→" },
     { "<leader>wc / wO", "Close / only window" },
     { "<leader><Tab>n", "New tab" },
     { "<leader><Tab>][", "Next / prev tab" },

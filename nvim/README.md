@@ -616,7 +616,7 @@ hints every prefix; `<F1>` opens a cheatsheet.
 | `<leader>d` | **debug** | `db` breakpoint · `dc` continue · `du` UI · `dn` debug test · `dR` build & debug (C/C++/Rust) |
 | `<leader>h` | **git hunk** | `hs` stage · `hr` reset · `hp` preview · `hb` blame · `]c`/`[c` nav |
 | `<leader>x` | **diagnostics** | `xx` Trouble · `xX` buffer · `]d`/`[d` jump |
-| `<leader>w` | **window** | `wo` focus next window · `wv` split-v · `ws` split-h · `wc` close · `wO` only |
+| `<leader>w` | **window** | `wh`/`wj`/`wk`/`wl` focus left/down/up/right · `wo` focus next window · `wv` split-v · `ws` split-h · `wc` close · `wO` only |
 | `<leader><Tab>` | **tabs** | `n` new · `c` close · `]`/`[` next/prev · `o` only |
 | `<leader>m` | **markdown** | `mr` render · `mt` table-mode · `mT` tableize |
 | `<leader>a` | **AI** | only when [Copilot is enabled](#github-copilot-opt-in) |

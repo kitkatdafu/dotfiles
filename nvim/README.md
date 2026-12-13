@@ -35,9 +35,9 @@ The C/C++ and Rust keys use the same letters (`<leader>r` run, `<leader>t` test,
 - ⚡ **Completion** with [blink.cmp](https://github.com/saghen/blink.cmp). **GitHub Copilot** is available but [off until you turn it on](#github-copilot-opt-in).
 - 📝 **Markdown** rendered in the buffer ([render-markdown](https://github.com/MeanderingProgrammer/render-markdown.nvim)), with auto-aligning tables ([vim-table-mode](https://github.com/dhruvasagar/vim-table-mode)).
 - 🪟 Quick splits, tabs, and a bottom terminal that `~` toggles.
-- 🌳 Treesitter, Telescope, oil, gitsigns, which-key, Trouble, todo-comments, mini.\*. `<F1>` opens a cheatsheet of every key.
+- 🌳 Treesitter, Telescope, oil, a [neo-tree](https://github.com/nvim-neo-tree/neo-tree.nvim) project tree, gitsigns, which-key, Trouble, todo-comments, mini.\*. `<F1>` opens a cheatsheet of every key.
 
-> **Theme:** `cute`, a light pink colorscheme on the shared Rosé Petal palette, with slanted statusline sections and a HUD start screen (a bare `nvim` shows a logo, system readouts — version, host, folder and branch, plugins loaded, startup time — and one-key actions: `f` find, `r` recent, `g` grep, `n` new, `e` explorer, `c` config, `l` plugins, `q` quit; `vim.g.cute_start = false` in `lua/config/local.lua` turns it off), so the editor, tmux, alacritty and fish all match (`:terminal` uses the same 16 colours). It began as a port of [webfreak's "Cute Pink Light"](https://marketplace.visualstudio.com/items?itemName=webfreak.cute-theme).
+> **Theme:** `cute`, a light pink colorscheme on the shared Rosé Petal palette, with slanted statusline sections and a HUD start screen (a bare `nvim` shows a logo, system readouts — version, host, folder and branch, plugins loaded, startup time — and one-key actions: `f` find, `r` recent, `g` grep, `n` new, `e` explorer, `t` file tree, `c` config, `l` plugins, `q` quit; `vim.g.cute_start = false` in `lua/config/local.lua` turns it off), so the editor, tmux, alacritty and fish all match (`:terminal` uses the same 16 colours). It began as a port of [webfreak's "Cute Pink Light"](https://marketplace.visualstudio.com/items?itemName=webfreak.cute-theme).
 > **Nyan cat:** the position indicator is based on [nyan-modoki.vim](https://github.com/nefo-mi/nyan-modoki.vim) (a port of [nyan-mode.el](https://github.com/TeMPOraL/nyan-mode)).
 
 ## Quick start
@@ -624,6 +624,7 @@ hints every prefix; `<F1>` opens a cheatsheet.
 | `~` | **terminal** | toggle a bottom-split shell — persists, respawns after `exit` |
 | `gd` `K` `grn` `gra` | **LSP** | definition · hover · rename · code action (0.11 defaults) |
 | `-` | oil | edit the filesystem as a buffer |
+| `<leader>e` / `<leader>E` | **project tree** | toggle the neo-tree sidebar (opens at the current file) / focus it. Inside: `l`/`<CR>` open, `h` close folder, `a` add (end with `/` for a folder), `d` delete, `r` rename, `P` preview, `H` show/hide ignored files, `<`/`>` switch Files · Bufs · Git, `?` all keys |
 
 ## Layout
 
@@ -638,7 +639,7 @@ lua/cute/                colorscheme (init) · lualine theme · nyan · cheatshe
                          start (HUD start screen)
 lua/su99est/             next-action hints: state · rules · history · llm (OpenRouter) · ui
 lua/plugins/             one file per concern: lsp, completion, conform, dap, neotest,
-                         telescope, treesitter, crates, su99est, copilot, …
+                         telescope, treesitter, neo-tree, crates, su99est, copilot, …
 colors/cute.lua          :colorscheme cute entrypoint
 ```
 

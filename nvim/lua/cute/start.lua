@@ -27,6 +27,7 @@ local MENU = {
   { "g", "grep", "Telescope live_grep" },
   { "n", "new file", "enew" },
   { "e", "explorer", "Oil" },
+  { "t", "file tree", "Neotree reveal" },
   {
     "c",
     "config",

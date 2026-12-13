@@ -50,7 +50,7 @@ lua/plugins/*.lua           one concern per file, auto-imported by lazy
 
 Plugin files: `treesitter`, `lsp`, `completion` (blink), `conform` (format),
 `copilot` (engine + chat, opt-in), `dap`, `neotest`, `telescope`, `oil`, `lualine`,
-`gitsigns`, `which-key`, `editor`, `trouble`, `markdown` (render-markdown +
+`gitsigns`, `which-key`, `editor`, `trouble`, `neo-tree` (project tree sidebar), `markdown` (render-markdown +
 vim-table-mode), `crates` (crates.nvim, Cargo.toml only), `su99est` (virtual — the
 code is lua/su99est/).
 
@@ -144,6 +144,10 @@ code is lua/su99est/).
 - **nyan statusline** uses `lua/cute/nyan.lua` (capped width); the real
   `nyan-modoki.vim` is installed but its full-width `g:NyanModoki()` is not used in
   lualine on purpose (it sizes to winwidth/2).
+- **Two file explorers on purpose:** oil owns directory buffers (`-`, `nvim .`,
+  `default_file_explorer`); neo-tree is only the `<leader>e` sidebar, with
+  `hijack_netrw_behavior = "disabled"` so it never takes a directory buffer from oil.
+  Its `<space>` mapping is removed so `<leader>` keeps working inside the tree.
 - **`~` toggles a bottom-split terminal** (`lua/config/keymaps.lua`), intentionally
   overriding the built-in case-toggle — `g~{motion}` still toggles case.
 - **Auto-hover uses a libuv timer, not `updatetime`** (`lua/plugins/lsp.lua`, augroup

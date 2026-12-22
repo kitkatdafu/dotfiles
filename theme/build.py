@@ -5,7 +5,9 @@
     theme/build.py --check    exit 1 if any generated file is stale
     theme/build.py --preview  print colour swatches in the terminal
 """
+import json
 import pathlib
+import re
 import sys
 import tomllib
 
@@ -102,12 +104,28 @@ def fish(name, c):
     return f"# {name} — {HEADER}\n" + "\n".join(lines) + "\n"
 
 
+def vscode(name, c):
+    # Roles live in the template, as "{colour}" or "{colour}80" (with alpha).
+    template = (ROOT / "vscode/rose-petal/theme.template.json").read_text()
+    names = {"name": name, **c}
+
+    def fill(m):
+        if m[1] not in names:
+            sys.exit(f"theme.template.json: unknown colour {m[1]!r}")
+        return names[m[1]]
+
+    text = re.sub(r"\{(\w+)\}", fill, template)
+    json.loads(text)  # fail here rather than in VS Code
+    return text
+
+
 TARGETS = {
     "alacritty/theme.toml": alacritty,
     "tmux/theme.conf": tmux_conf,
     "tmux/theme.sh": tmux_sh,
     "nvim/lua/cute/palette.lua": nvim,
     "fish/conf.d/00_palette.fish": fish,
+    "vscode/rose-petal/themes/rose-petal-color-theme.json": vscode,
 }
 
 

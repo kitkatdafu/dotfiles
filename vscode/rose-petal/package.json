@@ -1,0 +1,146 @@
+{
+  "name": "rose-petal",
+  "displayName": "Rosé Petal (dotfiles)",
+  "description": "The dotfiles' shared light pink theme, plus what the Neovim config has and VS Code lacks: language-aware keys, which-key, su99est, nyan cat, hover on idle, cpplint.",
+  "publisher": "dotfiles",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Rosé Petal",
+        "label": "Rosé Petal",
+        "uiTheme": "vs",
+        "path": "./themes/rose-petal-color-theme.json"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "rosePetal",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "rosePetal.run",
+        "title": "Run / Build This File",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.keys",
+        "title": "Keys (cheatsheet)",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.debugStart",
+        "title": "Debug: Continue or Start",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.debugBuild",
+        "title": "Build & Debug",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.su99estToggle",
+        "title": "su99est: Toggle",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.su99estWhy",
+        "title": "su99est: Why These, and Status",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.su99estReset",
+        "title": "su99est: Clear History",
+        "category": "Rosé Petal"
+      },
+      {
+        "command": "rosePetal.toggleHover",
+        "title": "Toggle Hover on Idle",
+        "category": "Rosé Petal"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "tab",
+        "command": "rosePetal.whichKeyTab",
+        "when": "rosePetal.whichKey && inQuickOpen"
+      }
+    ],
+    "configuration": {
+      "title": "Rosé Petal",
+      "properties": {
+        "rosePetal.nyan": {
+          "type": "boolean",
+          "default": true,
+          "description": "Nyan cat in the status bar, at your position in the file."
+        },
+        "rosePetal.autoHover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the hover after the cursor rests on a symbol for 3 seconds."
+        },
+        "rosePetal.cpplint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Lint C++ files with cpplint on open and save, if it is installed."
+        },
+        "rosePetal.su99est.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest the next action in the status bar."
+        },
+        "rosePetal.su99est.history": {
+          "type": "boolean",
+          "default": true,
+          "description": "Record which keys you use in which situation, on this machine only."
+        },
+        "rosePetal.su99est.llm.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "description": "Let a model on OpenRouter re-rank the suggestions, using $OPENROUTER_API_KEY. Sends the editor state, your key history and (see sendCode) the lines around the cursor."
+        },
+        "rosePetal.su99est.llm.model": {
+          "type": "string",
+          "default": "anthropic/claude-haiku-5.5",
+          "scope": "application",
+          "description": "OpenRouter model."
+        },
+        "rosePetal.su99est.llm.sendCode": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Include the 7 lines around the cursor in the request."
+        },
+        "rosePetal.su99est.llm.url": {
+          "type": "string",
+          "default": "https://openrouter.ai/api/v1/chat/completions",
+          "scope": "application",
+          "description": "Chat completions endpoint. Your API key is sent here."
+        }
+      }
+    }
+  }
+}

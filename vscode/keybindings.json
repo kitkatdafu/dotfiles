@@ -1,0 +1,52 @@
+// Keys outside VSCodeVim's reach: other panes, the terminal, insert mode and
+// function keys. Everything on <leader> is in settings.json.
+[
+  // Emacs-style M-x; <F1> is the cheatsheet, as in Neovim
+  { "key": "alt+x", "command": "workbench.action.showCommands", "when": "!terminalFocus" },
+  { "key": "f1", "command": "-workbench.action.showCommands" },
+  { "key": "f1", "command": "rosePetal.keys" },
+  { "key": "cmd+r", "command": "rosePetal.run", "args": "rr", "when": "editorTextFocus" },
+
+  // <C-h/j/k/l> also work from the sidebar and panels. The terminal keeps them.
+  { "key": "ctrl+h", "command": "workbench.action.navigateLeft", "when": "!editorTextFocus && !terminalFocus && !inputFocus" },
+  { "key": "ctrl+j", "command": "workbench.action.navigateDown", "when": "!editorTextFocus && !terminalFocus && !inputFocus" },
+  { "key": "ctrl+k", "command": "workbench.action.navigateUp", "when": "!editorTextFocus && !terminalFocus && !inputFocus" },
+  { "key": "ctrl+l", "command": "workbench.action.navigateRight", "when": "!editorTextFocus && !terminalFocus && !inputFocus" },
+
+  // <leader> with no file open, where VSCodeVim sees no keys: the which-key menu
+  { "key": "space", "command": "rosePetal.whichKey", "args": { "outside": true }, "when": "!editorIsOpen && !inputFocus && !terminalFocus && !listFocus && !sideBarFocus && !panelFocus && !auxiliaryBarFocus" },
+
+  // Window size
+  { "key": "ctrl+up", "command": "workbench.action.increaseViewHeight", "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "ctrl+down", "command": "workbench.action.decreaseViewHeight", "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "ctrl+left", "command": "workbench.action.decreaseViewWidth", "when": "editorTextFocus && vim.mode == 'Normal'" },
+  { "key": "ctrl+right", "command": "workbench.action.increaseViewWidth", "when": "editorTextFocus && vim.mode == 'Normal'" },
+
+  // File tree: <leader> works inside it, and neo-tree's file keys (h/j/k/l are VSCodeVim's)
+  { "key": "space", "command": "rosePetal.whichKey", "args": { "outside": true }, "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "a", "command": "explorer.newFile", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "shift+a", "command": "explorer.newFolder", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "r", "command": "renameFile", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "d", "command": "deleteFile", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "y", "command": "filesExplorer.copy", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "x", "command": "filesExplorer.cut", "when": "filesExplorerFocus && !inputFocus" },
+  { "key": "p", "command": "filesExplorer.paste", "when": "filesExplorerFocus && !inputFocus" },
+
+  // oil: directories as buffers (`-` opens one, `:w` applies the edits)
+  { "key": "enter", "command": "oil-code.select", "when": "editorTextFocus && editorLangId == oil && vim.mode == 'Normal'" },
+  { "key": "ctrl+t", "command": "oil-code.selectTab", "when": "editorTextFocus && editorLangId == oil && vim.mode == 'Normal'" },
+  { "key": "ctrl+l", "command": "oil-code.refresh", "when": "editorTextFocus && editorLangId == oil && vim.mode == 'Normal'" },
+
+  // Completion menu, as in blink.cmp (Tab, Enter and <C-Space> are VS Code's defaults)
+  { "key": "ctrl+n", "command": "selectNextSuggestion", "when": "suggestWidgetVisible && textInputFocus" },
+  { "key": "ctrl+p", "command": "selectPrevSuggestion", "when": "suggestWidgetVisible && textInputFocus" },
+  { "key": "ctrl+e", "command": "hideSuggestWidget", "when": "suggestWidgetVisible && textInputFocus" },
+  { "key": "ctrl+k", "command": "editor.action.triggerParameterHints", "when": "editorTextFocus && vim.mode == 'Insert'" },
+
+  // Source / header, and nvim-dap's <F12> (<F5>, <F10>, <F11> are already the same)
+  { "key": "alt+o", "command": "clangd.switchheadersource", "when": "editorTextFocus && editorLangId =~ /^(c|cpp)$/" },
+  { "key": "f12", "command": "workbench.action.debug.stepOut", "when": "debugState == 'stopped'" },
+
+  // Shift+Return sends ESC CR, as in alacritty
+  { "key": "shift+enter", "command": "workbench.action.terminal.sendSequence", "args": { "text": "\u001b\r" }, "when": "terminalFocus" }
+]

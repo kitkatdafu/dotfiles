@@ -1,7 +1,8 @@
-# ── Rosé Petal (light) · the one palette for alacritty, tmux, neovim and fish ──────
+# ── Rosé Petal (light) · the one palette for alacritty, tmux, neovim, fish and VS Code
 # Edit colours here, then run `theme/build.py` to regenerate:
 #   alacritty/theme.toml   tmux/theme.conf   tmux/theme.sh
 #   nvim/lua/cute/palette.lua   fish/conf.d/00_palette.fish
+#   vscode/rose-petal/themes/rose-petal-color-theme.json
 # Each tool maps these *names* to its own roles in its own config, so a
 # name means the same thing everywhere (e.g. `pink` is the primary accent).
 

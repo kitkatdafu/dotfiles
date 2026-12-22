@@ -1,0 +1,330 @@
+// VS Code, set up to look and work like the Neovim / tmux / alacritty configs
+// next door. Linked into VS Code's User folder by install.sh, so changes made in
+// the Settings UI land in this file: check `git diff` for host names and paths
+// before committing.
+{
+  // ── Look: Rosé Petal ───────────────────────────────────────────────────
+  // Colours come from ../theme/palette.toml through the local extension in
+  // rose-petal/ (theme/build.py, then install.sh vscode).
+  "workbench.colorTheme": "Rosé Petal",
+  "editor.fontFamily": "'PragmataPro Mono Liga', 'JetBrainsMono Nerd Font Mono', 'CaskaydiaCove Nerd Font Mono', Menlo, monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 16,
+  "editor.cursorBlinking": "blink",
+  "editor.cursorSmoothCaretAnimation": "off",
+  "editor.minimap.enabled": false,
+  "editor.bracketPairColorization.enabled": false, // brackets stay ink-coloured, as in Neovim
+  "editor.guides.indentation": true,
+  "editor.guides.highlightActiveIndentation": true,
+  "workbench.sideBar.location": "left",
+  "workbench.startupEditor": "none",
+  "workbench.secondarySideBar.defaultVisibility": "hidden", // else Chat takes the keyboard, <leader> included
+
+  // ── Editor: nvim/lua/config/options.lua ────────────────────────────────
+  "editor.lineNumbers": "relative",
+  "editor.cursorSurroundingLines": 8, // scrolloff
+  "editor.wordWrap": "off",
+  "editor.rulers": [88],
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true,
+  "editor.renderWhitespace": "trailing",
+  "editor.formatOnSave": true,
+  "editor.formatOnPaste": false,
+  "editor.formatOnType": false,
+  "files.autoSave": "off", // saving is `:w`, which is also what formats
+  "files.trimTrailingWhitespace": true,
+  "workbench.editor.openSideBySideDirection": "right",
+  "explorer.compactFolders": false,
+  "explorer.confirmDelete": false,
+  "files.exclude": {"**/.git": true, "**/.DS_Store": true}, // like neo-tree, show the rest
+  "search.smartCase": true,
+  "git.autofetch": true,
+  "git.blame.editorDecoration.enabled": false, // <leader>hb
+
+  // Completion as in blink.cmp: Tab and Enter accept, docs open by themselves
+  "editor.acceptSuggestionOnEnter": "on",
+  "editor.suggestSelection": "first",
+  "editor.quickSuggestions": {"comments": "on", "strings": "on", "other": "on"},
+  "editor.parameterHints.enabled": true,
+  "editor.inlayHints.enabled": "off", // on for C, C++ and Rust below
+
+  // Diagnostics at the end of the line, like Neovim's virtual text
+  "errorLens.enabledDiagnosticLevels": ["error", "warning", "info", "hint"],
+  "errorLens.messageTemplate": "● $message",
+  "errorLens.messageBackgroundMode": "none",
+
+  // Parent directory as an editable buffer. Its keys are here and in keybindings.json:
+  // left to itself, the extension sets up VSCodeVim maps of its own.
+  "oil-code.disableVimKeymaps": true,
+  "oil-code.hasNerdFont": true,
+
+  // ── Terminal: fish and tmux ────────────────────────────────────────────
+  "terminal.external.osxExec": "Alacritty.app",
+  "terminal.external.linuxExec": "alacritty",
+  "terminal.integrated.fontFamily": "'PragmataPro Mono Liga', 'JetBrainsMono Nerd Font Mono', 'CaskaydiaCove Nerd Font Mono', monospace",
+  "terminal.integrated.fontSize": 14,
+  "terminal.integrated.cursorStyle": "block",
+  "terminal.integrated.cursorBlinking": true,
+  "terminal.integrated.minimumContrastRatio": 1, // show the palette's colours unaltered
+  "terminal.integrated.scrollback": 10000,
+  "terminal.integrated.macOptionIsMeta": true, // alacritty's option_as_alt
+  "terminal.integrated.allowChords": false, // let the shell have Ctrl-K
+  "terminal.integrated.commandsToSkipShell": ["-workbench.action.quickOpenView"], // C-q is tmux's prefix
+  "terminal.integrated.inheritEnv": false,
+  "terminal.integrated.enableMultiLinePasteWarning": "never",
+  "terminal.integrated.profiles.osx": {
+    "fish": {"path": ["/opt/homebrew/bin/fish", "/usr/local/bin/fish"]},
+    "tmux": {"path": ["/opt/homebrew/bin/tmux", "/usr/local/bin/tmux"], "args": ["new-session"], "icon": "terminal-tmux"}
+  },
+  "terminal.integrated.profiles.linux": {"fish": {"path": "fish"}, "tmux": {"path": "tmux", "args": ["new-session"], "icon": "terminal-tmux"}},
+  "terminal.integrated.defaultProfile.osx": "fish",
+  "terminal.integrated.defaultProfile.linux": "fish",
+
+  // ── Python: pyrefly (types) + ruff (lint, format, imports) ─────────────
+  "[python]": {"editor.defaultFormatter": "charliermarsh.ruff", "editor.codeActionsOnSave": {"source.organizeImports.ruff": "explicit"}},
+  "python.languageServer": "None", // pyrefly instead of Pylance
+  "python.pyrefly.displayTypeErrors": "force-on", // also without a pyrefly config, as in Neovim
+  "python.terminal.activateEnvironment": false,
+  "python.testing.pytestEnabled": true,
+  "debugpy.debugJustMyCode": false,
+
+  // ── C / C++: clangd, Google style unless the project has a .clang-format
+  "[cpp]": {"editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd", "editor.tabSize": 2, "editor.rulers": [80], "editor.inlayHints.enabled": "on"},
+  "[c]": {"editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd", "editor.tabSize": 2, "editor.rulers": [80], "editor.inlayHints.enabled": "on"},
+  "clangd.arguments": [
+    "--background-index",
+    "--clang-tidy",
+    "--completion-style=detailed",
+    "--header-insertion=iwyu",
+    "--function-arg-placeholders=1",
+    "--all-scopes-completion",
+    "--enable-config",
+    "--fallback-style=Google",
+    "--pch-storage=memory"
+  ],
+  "clangd.fallbackFlags": ["-std=c++23"], // loose files; clangd.yaml drops it for .c
+
+  // ── Rust: rust-analyzer, clippy on save ────────────────────────────────
+  "[rust]": {"editor.defaultFormatter": "rust-lang.rust-analyzer", "editor.rulers": [100], "editor.inlayHints.enabled": "on"},
+  "rust-analyzer.check.command": "clippy",
+  "rust-analyzer.testExplorer": true, // <leader>tt finds Rust tests through this
+
+  // ── Other languages ────────────────────────────────────────────────────
+  "[lua]": {"editor.defaultFormatter": "JohnnyMorganz.stylua", "editor.tabSize": 2},
+  "[json]": {"editor.tabSize": 2},
+  // No formatting on save: VS Code would reflow this very file on each settings change
+  "[jsonc]": {"editor.tabSize": 2, "editor.formatOnSave": false},
+  "[html]": {"editor.defaultFormatter": "vscode.html-language-features", "editor.tabSize": 2},
+  "[javascript]": {"editor.defaultFormatter": "vscode.typescript-language-features", "editor.tabSize": 2},
+  "[markdown]": {"editor.wordWrap": "on", "files.trimTrailingWhitespace": false},
+  "[diff]": {"files.trimTrailingWhitespace": false},
+  "[git-commit]": {"files.trimTrailingWhitespace": false},
+  "javascript.updateImportsOnFileMove.enabled": "always",
+
+  // ── Kept from the previous VS Code settings ────────────────────────────
+  "jupyter.askForKernelRestart": false,
+  "jupyter.alwaysTrustNotebooks": true,
+  "notebook.defaultFormatter": "charliermarsh.ruff",
+  "notebook.formatOnSave.enabled": true,
+  "notebook.formatOnCellExecution": true,
+  "notebook.output.textLineLimit": 50,
+  "security.workspace.trust.untrustedFiles": "open",
+  "remote.SSH.connectTimeout": 600,
+  "remote.SSH.enableRemoteCommand": true,
+  "githubPullRequests.pullBranch": "never",
+  "redhat.telemetry.enabled": true,
+  "github.copilot.enable": {"*": true, "plaintext": false, "markdown": false, "scminput": false},
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "claudeCode.preferredLocation": "panel",
+  "chat.titleBar.openInAgentsWindow.enabled": false,
+
+  // ── Vim: nvim/lua/config/keymaps.lua and nvim/lua/plugins ──────────────
+  // `desc` is ours: VSCodeVim ignores it, <F1> / <leader>? lists it.
+  "vim.leader": "<space>",
+  "vim.timeout": 400, // timeoutlen
+  "vim.useSystemClipboard": true,
+  "vim.useCtrlKeys": true,
+  "vim.hlsearch": true,
+  "vim.incsearch": true,
+  "vim.ignorecase": true,
+  "vim.smartcase": true,
+  "vim.surround": true,
+  "vim.easymotion": false, // its <leader><leader> prefix would shadow find files
+  "vim.highlightedyank.enable": true,
+  "vim.highlightedyank.color": "rgba(148, 97, 0, 0.35)", // palette yellow
+  "vim.highlightedyank.duration": 200,
+  "vim.statusBarColorControl": false, // it would rewrite this file on every mode change
+  "vim.cursorStylePerMode.normal": "block",
+  "vim.cursorStylePerMode.insert": "line",
+  "vim.cursorStylePerMode.replace": "underline",
+  "vim.cursorStylePerMode.visual": "block",
+  "vim.cursorStylePerMode.visualline": "block",
+  "vim.cursorStylePerMode.visualblock": "block",
+  "vim.normalModeKeyBindingsNonRecursive": [
+    // which-key: a prefix on its own runs only after vim.timeout, and lists what follows
+    {"before": ["<leader>"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>"]]}]},
+    {"before": ["<leader>", "c"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "c"]]}]},
+    {"before": ["<leader>", "d"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "d"]]}]},
+    {"before": ["<leader>", "f"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "f"]]}]},
+    {"before": ["<leader>", "h"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "h"]]}]},
+    {"before": ["<leader>", "m"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "m"]]}]},
+    {"before": ["<leader>", "r"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "r"]]}]},
+    {"before": ["<leader>", "t"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "t"]]}]},
+    {"before": ["<leader>", "w"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "w"]]}]},
+    {"before": ["<leader>", "x"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "x"]]}]},
+    {"before": ["<leader>", "<tab>"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "<tab>"]]}]},
+    // General
+    {"before": ["<leader>", "."], "commands": ["rosePetal.su99estRun"], "desc": "Do su99est's top suggestion"},
+    {"before": ["<leader>", "n"], "commands": ["rosePetal.su99estToggle"], "desc": "Toggle su99est"},
+    {"before": ["<Esc>"], "after": ["<Esc>"], "commands": [":nohl"], "desc": "Clear search highlight"},
+    {"before": ["<leader>", "?"], "commands": [{"command": "rosePetal.did", "args": ["<Space>?"]}, "rosePetal.keys"], "desc": "Keys (cheatsheet)"},
+    {"before": ["-"], "commands": [{"command": "rosePetal.byLanguage", "args": [{"oil": "oil-code.openParent", "default": "oil-code.open"}]}], "desc": "Parent directory as a buffer (oil)"},
+    {"before": ["<leader>", "e"], "commands": [{"command": "rosePetal.did", "args": ["<Space>e"]}, "workbench.action.toggleSidebarVisibility"], "desc": "File tree: toggle"},
+    {"before": ["<leader>", "E"], "commands": [{"command": "rosePetal.did", "args": ["<Space>E"]}, "workbench.view.explorer"], "desc": "File tree: focus"},
+    {"before": ["~"], "commands": ["workbench.action.terminal.toggleTerminal"], "desc": "Toggle terminal"},
+    {"before": ["<C-d>"], "after": ["<C-d>", "z", "z"], "desc": "Half page down, centred"},
+    {"before": ["<C-u>"], "after": ["<C-u>", "z", "z"], "desc": "Half page up, centred"},
+    {"before": ["n"], "after": ["n", "z", "z"], "desc": "Next match, centred"},
+    {"before": ["N"], "after": ["N", "z", "z"], "desc": "Previous match, centred"},
+    // Windows and tabs
+    {"before": ["<C-h>"], "commands": ["workbench.action.navigateLeft"], "desc": "Window left"},
+    {"before": ["<C-j>"], "commands": ["workbench.action.navigateDown"], "desc": "Window below"},
+    {"before": ["<C-k>"], "commands": ["workbench.action.navigateUp"], "desc": "Window above"},
+    {"before": ["<C-l>"], "commands": ["workbench.action.navigateRight"], "desc": "Window right"},
+    {"before": ["<leader>", "w", "h"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wh"]}, "workbench.action.navigateLeft"], "desc": "Window left"},
+    {"before": ["<leader>", "w", "j"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wj"]}, "workbench.action.navigateDown"], "desc": "Window below"},
+    {"before": ["<leader>", "w", "k"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wk"]}, "workbench.action.navigateUp"], "desc": "Window above"},
+    {"before": ["<leader>", "w", "l"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wl"]}, "workbench.action.navigateRight"], "desc": "Window right"},
+    {"before": ["<leader>", "w", "v"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wv"]}, "workbench.action.splitEditorRight"], "desc": "Split vertically"},
+    {"before": ["<leader>", "w", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ws"]}, "workbench.action.splitEditorDown"], "desc": "Split horizontally"},
+    {"before": ["<leader>", "w", "c"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wc"]}, "workbench.action.joinTwoGroups"], "desc": "Close window (its tabs move over)"},
+    {"before": ["<leader>", "w", "o"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wo"]}, "workbench.action.focusNextGroup"], "desc": "Focus next window"},
+    {"before": ["<leader>", "w", "O"], "commands": [{"command": "rosePetal.did", "args": ["<Space>wO"]}, "workbench.action.joinAllGroups"], "desc": "Only this window"},
+    {"before": ["<leader>", "<tab>", "n"], "commands": [{"command": "rosePetal.did", "args": ["<Space><Tab>n"]}, "workbench.action.files.newUntitledFile"], "desc": "New tab"},
+    {"before": ["<leader>", "<tab>", "c"], "commands": [{"command": "rosePetal.did", "args": ["<Space><Tab>c"]}, "workbench.action.closeActiveEditor"], "desc": "Close tab"},
+    {"before": ["<leader>", "<tab>", "]"], "commands": [{"command": "rosePetal.did", "args": ["<Space><Tab>]"]}, "workbench.action.nextEditorInGroup"], "desc": "Next tab"},
+    {"before": ["<leader>", "<tab>", "["], "commands": [{"command": "rosePetal.did", "args": ["<Space><Tab>["]}, "workbench.action.previousEditorInGroup"], "desc": "Previous tab"},
+    {"before": ["<leader>", "<tab>", "o"], "commands": [{"command": "rosePetal.did", "args": ["<Space><Tab>o"]}, "workbench.action.closeOtherEditors"], "desc": "Close other tabs"},
+    // Find
+    {"before": ["<leader>", "<space>"], "commands": [{"command": "rosePetal.did", "args": ["<Space><Space>"]}, "workbench.action.quickOpen"], "desc": "Find files"},
+    {"before": ["<leader>", "f", "f"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ff"]}, "workbench.action.quickOpen"], "desc": "Find files"},
+    {"before": ["<leader>", "f", "g"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fg"]}, "workbench.action.quickTextSearch"], "desc": "Live grep"},
+    {"before": ["<leader>", "f", "b"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fb"]}, "workbench.action.showAllEditors"], "desc": "Buffers"},
+    {"before": ["<leader>", "f", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fr"]}, "workbench.action.openRecent"], "desc": "Recent files"},
+    {"before": ["<leader>", "f", "h"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fh"]}, "workbench.action.showCommands"], "desc": "Command palette"},
+    {"before": ["<leader>", "f", "d"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fd"]}, "workbench.actions.view.problems"], "desc": "Diagnostics"},
+    {"before": ["<leader>", "f", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fs"]}, "workbench.action.gotoSymbol"], "desc": "Document symbols"},
+    {"before": ["<leader>", "f", "k"], "commands": [{"command": "rosePetal.did", "args": ["<Space>fk"]}, "rosePetal.keys"], "desc": "Keymaps"},
+    {"before": ["<leader>", "f", "t"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ft"]}, {"command": "workbench.action.findInFiles", "args": [{"query": "\\b(TODO|FIXME|FIX|HACK|NOTE):", "isRegex": true, "isCaseSensitive": true, "triggerSearch": true}]}], "desc": "Search TODO comments"},
+    {"before": ["<leader>", "/"], "commands": [{"command": "rosePetal.did", "args": ["<Space>/"]}, "actions.find"], "desc": "Search in buffer"},
+    // Code / LSP
+    {"before": ["<leader>", "c", "H"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cH"]}, {"command": "rosePetal.toggleHover"}], "desc": "Toggle hover on idle (3s)"},
+    {"before": ["<leader>", "c", "E"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cE"]}, {"command": "rosePetal.byLanguage", "args": [{"rust": "rosePetal.explain"}]}], "desc": "Rust: explain error"},
+    {"before": ["K"], "commands": ["editor.action.showHover"], "desc": "Hover"},
+    {"before": ["g", "d"], "commands": [{"command": "rosePetal.did", "args": ["gd"]}, "editor.action.revealDefinition"], "desc": "Go to definition"},
+    {"before": ["g", "D"], "commands": [{"command": "rosePetal.did", "args": ["gD"]}, "editor.action.revealDeclaration"], "desc": "Go to declaration"},
+    {"before": ["g", "y"], "commands": [{"command": "rosePetal.did", "args": ["gy"]}, "editor.action.goToTypeDefinition"], "desc": "Go to type definition"},
+    {"before": ["g", "r", "n"], "commands": [{"command": "rosePetal.did", "args": ["grn"]}, "editor.action.rename"], "desc": "Rename symbol"},
+    {"before": ["g", "r", "r"], "commands": [{"command": "rosePetal.did", "args": ["grr"]}, "editor.action.goToReferences"], "desc": "References"},
+    {"before": ["g", "r", "i"], "commands": [{"command": "rosePetal.did", "args": ["gri"]}, "editor.action.goToImplementation"], "desc": "Go to implementation"},
+    {"before": ["g", "r", "a"], "commands": [{"command": "rosePetal.did", "args": ["gra"]}, "editor.action.quickFix"], "desc": "Code action"},
+    {"before": ["<leader>", "c", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cr"]}, "editor.action.rename"], "desc": "Rename symbol"},
+    {"before": ["<leader>", "c", "a"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ca"]}, "editor.action.quickFix"], "desc": "Code action"},
+    {"before": ["<leader>", "c", "d"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cd"]}, "editor.action.showHover"], "desc": "Line diagnostics (hover)"},
+    {"before": ["<leader>", "c", "h"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ch"]}, "editor.action.showHover"], "desc": "Hover"},
+    {"before": ["<leader>", "c", "o"], "commands": [{"command": "rosePetal.did", "args": ["<Space>co"]}, "editor.action.organizeImports"], "desc": "Organize imports"},
+    {"before": ["<leader>", "c", "f"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cf"]}, "editor.action.formatDocument"], "desc": "Format buffer"},
+    {"before": ["<leader>", "c", "F"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cF"]}, "workbench.action.files.saveWithoutFormatting"], "desc": "Save once without formatting"},
+    {"before": ["<leader>", "c", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cs"]}, "outline.focus"], "desc": "Symbols (outline)"},
+    {"before": ["<leader>", "c", "l"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cl"]}, "references-view.findReferences"], "desc": "References (sidebar)"},
+    {"before": ["]", "d"], "commands": [{"command": "rosePetal.did", "args": ["]d"]}, "editor.action.marker.next"], "desc": "Next diagnostic"},
+    {"before": ["[", "d"], "commands": [{"command": "rosePetal.did", "args": ["[d"]}, "editor.action.marker.prev"], "desc": "Previous diagnostic"},
+    {"before": ["<leader>", "c", "S"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cS"]}, {"command": "rosePetal.byLanguage", "args": [{"cpp": "clangd.switchheadersource", "c": "clangd.switchheadersource"}]}], "desc": "C/C++: switch source/header"},
+    {"before": ["<leader>", "c", "e"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ce"]}, {"command": "rosePetal.byLanguage", "args": [{"rust": "rust-analyzer.expandMacro"}]}], "desc": "Rust: expand macro"},
+    {"before": ["<leader>", "c", "p"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cp"]}, {"command": "rosePetal.byLanguage", "args": [{"rust": "rust-analyzer.parentModule"}]}], "desc": "Rust: parent module"},
+    {"before": ["<leader>", "c", "D"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cD"]}, {"command": "rosePetal.byLanguage", "args": [{"rust": "rust-analyzer.openDocs"}]}], "desc": "Rust: open docs.rs"},
+    {"before": ["<leader>", "c", "m"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cm"]}, {"command": "rosePetal.byLanguage", "args": [{"rust": "rust-analyzer.openCargoToml"}]}], "desc": "Rust: open Cargo.toml"},
+    // Run / build: by language, see rose-petal/run.sh
+    {"before": ["<leader>", "r", "p"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rp"]}, {"command": "rosePetal.run", "args": ["rp"]}], "desc": "Pick the program to run"},
+    {"before": ["<leader>", "r", "f"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rf"]}, {"command": "rosePetal.run", "args": ["rf"]}], "desc": "Show build settings"},
+    {"before": ["<leader>", "r", "v"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rv"]}, {"command": "rosePetal.run", "args": ["rv"]}], "desc": "C/C++: language standard"},
+    {"before": ["<leader>", "r", "n"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rn"]}, {"command": "rosePetal.run", "args": ["rn"]}], "desc": "C/C++: write a .clangd"},
+    {"before": ["<leader>", "r", "P"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rP"]}, {"command": "rosePetal.run", "args": ["rP"]}], "desc": "C/C++: write a CMakeLists.txt"},
+    {"before": ["<leader>", "r", "L"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rL"]}, {"command": "rosePetal.run", "args": ["rL"]}], "desc": "C++: toggle cpplint"},
+    {"before": ["<leader>", "r", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rr"]}, {"command": "rosePetal.run", "args": ["rr"]}], "desc": "Run (uv run / cargo run / compile & run)"},
+    {"before": ["<leader>", "r", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rs"]}, {"command": "rosePetal.run", "args": ["rs"]}], "desc": "This file alone (rustc / c++) · uv sync"},
+    {"before": ["<leader>", "r", "b"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rb"]}, {"command": "rosePetal.run", "args": ["rb"]}], "desc": "Build"},
+    {"before": ["<leader>", "r", "R"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rR"]}, {"command": "rosePetal.run", "args": ["rR"]}], "desc": "Run with args"},
+    {"before": ["<leader>", "r", "i"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ri"]}, {"command": "rosePetal.run", "args": ["ri"]}], "desc": "Run with stdin file · Python: ipython"},
+    {"before": ["<leader>", "r", "l"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rl"]}, {"command": "rosePetal.run", "args": ["rl"]}], "desc": "Re-run last"},
+    {"before": ["<leader>", "r", "k"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rk"]}, {"command": "rosePetal.run", "args": ["rk"]}], "desc": "cargo check"},
+    {"before": ["<leader>", "r", "x"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rx"]}, {"command": "rosePetal.run", "args": ["rx"]}], "desc": "cargo clippy"},
+    {"before": ["<leader>", "r", "a"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ra"]}, {"command": "rosePetal.run", "args": ["ra"]}], "desc": "uv add / cargo add"},
+    {"before": ["<leader>", "r", "u"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ru"]}, {"command": "rosePetal.run", "args": ["ru"]}], "desc": "cargo update"},
+    {"before": ["<leader>", "r", "F"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rF"]}, {"command": "rosePetal.run", "args": ["rF"]}], "desc": "cargo fmt --all"},
+    {"before": ["<leader>", "r", "d"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rd"]}, {"command": "rosePetal.run", "args": ["rd"]}], "desc": "cargo doc"},
+    {"before": ["<leader>", "r", "g"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rg"]}, {"command": "rosePetal.run", "args": ["rg"]}], "desc": "CMake configure"},
+    {"before": ["<leader>", "r", "c"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rc"]}, {"command": "rosePetal.run", "args": ["rc"]}], "desc": "Clean"},
+    {"before": ["<leader>", "r", "o"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ro"]}, {"command": "rosePetal.run", "args": ["ro"]}], "desc": "Toggle Debug / Release"},
+    {"before": ["<leader>", "r", "z"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rz"]}, {"command": "rosePetal.run", "args": ["rz"]}], "desc": "Toggle sanitizers (C/C++)"},
+    {"before": ["<leader>", "r", "q"], "commands": [{"command": "rosePetal.did", "args": ["<Space>rq"]}, "workbench.actions.view.problems"], "desc": "Build errors (Problems)"},
+    // Test
+    {"before": ["<leader>", "t", "t"], "commands": [{"command": "rosePetal.did", "args": ["<Space>tt"]}, {"command": "rosePetal.byLanguage", "args": [{"cpp": ["rosePetal.run", "tA"], "c": ["rosePetal.run", "tA"], "default": "testing.runAtCursor"}]}], "desc": "Test nearest · C/C++: ctest"},
+    {"before": ["<leader>", "t", "f"], "commands": [{"command": "rosePetal.did", "args": ["<Space>tf"]}, "testing.runCurrentFile"], "desc": "Test file"},
+    {"before": ["<leader>", "t", "A"], "commands": [{"command": "rosePetal.did", "args": ["<Space>tA"]}, {"command": "rosePetal.byLanguage", "args": [{"cpp": ["rosePetal.run", "tA"], "c": ["rosePetal.run", "tA"], "rust": ["rosePetal.run", "tA"], "default": "testing.runAll"}]}], "desc": "Test all"},
+    {"before": ["<leader>", "t", "d"], "commands": [{"command": "rosePetal.did", "args": ["<Space>td"]}, "testing.debugAtCursor"], "desc": "Debug nearest test"},
+    {"before": ["<leader>", "t", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ts"]}, "workbench.view.testing.focus"], "desc": "Test summary"},
+    {"before": ["<leader>", "t", "o"], "commands": [{"command": "rosePetal.did", "args": ["<Space>to"]}, "testing.openOutputPeek"], "desc": "Test output (peek)"},
+    {"before": ["<leader>", "t", "O"], "commands": [{"command": "rosePetal.did", "args": ["<Space>tO"]}, "testing.showMostRecentOutput"], "desc": "Test output panel"},
+    {"before": ["<leader>", "t", "w"], "commands": [{"command": "rosePetal.did", "args": ["<Space>tw"]}, "testing.toggleContinuousRunForTest"], "desc": "Toggle watch"},
+    {"before": ["<leader>", "t", "S"], "commands": [{"command": "rosePetal.did", "args": ["<Space>tS"]}, "testing.cancelRun"], "desc": "Stop tests"},
+    // Debug
+    {"before": ["<leader>", "d", "b"], "commands": [{"command": "rosePetal.did", "args": ["<Space>db"]}, "editor.debug.action.toggleBreakpoint"], "desc": "Toggle breakpoint"},
+    {"before": ["<leader>", "d", "B"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dB"]}, "editor.debug.action.conditionalBreakpoint"], "desc": "Conditional breakpoint"},
+    {"before": ["<leader>", "d", "c"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dc"]}, "rosePetal.debugStart"], "desc": "Continue / start"},
+    {"before": ["<leader>", "d", "i"], "commands": [{"command": "rosePetal.did", "args": ["<Space>di"]}, "workbench.action.debug.stepInto"], "desc": "Step into"},
+    {"before": ["<leader>", "d", "o"], "commands": [{"command": "rosePetal.did", "args": ["<Space>do"]}, "workbench.action.debug.stepOver"], "desc": "Step over"},
+    {"before": ["<leader>", "d", "O"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dO"]}, "workbench.action.debug.stepOut"], "desc": "Step out"},
+    {"before": ["<leader>", "d", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dr"]}, "workbench.debug.action.toggleRepl"], "desc": "Debug console"},
+    {"before": ["<leader>", "d", "u"], "commands": [{"command": "rosePetal.did", "args": ["<Space>du"]}, "workbench.view.debug"], "desc": "Debug sidebar"},
+    {"before": ["<leader>", "d", "t"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dt"]}, "workbench.action.debug.stop"], "desc": "Terminate"},
+    {"before": ["<leader>", "d", "n"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dn"]}, "testing.debugAtCursor"], "desc": "Debug nearest test"},
+    {"before": ["<leader>", "d", "R"], "commands": [{"command": "rosePetal.did", "args": ["<Space>dR"]}, "rosePetal.debugBuild"], "desc": "Build & debug"},
+    // Git hunks
+    {"before": ["]", "c"], "commands": [{"command": "rosePetal.did", "args": ["]c"]}, "workbench.action.editor.nextChange"], "desc": "Next hunk"},
+    {"before": ["[", "c"], "commands": [{"command": "rosePetal.did", "args": ["[c"]}, "workbench.action.editor.previousChange"], "desc": "Previous hunk"},
+    {"before": ["<leader>", "h", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hs"]}, "git.stageSelectedRanges"], "desc": "Stage line"},
+    {"before": ["<leader>", "h", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hr"]}, "git.revertSelectedRanges"], "desc": "Reset hunk"},
+    {"before": ["<leader>", "h", "S"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hS"]}, "git.stage"], "desc": "Stage file"},
+    {"before": ["<leader>", "h", "p"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hp"]}, "editor.action.dirtydiff.next"], "desc": "Preview hunk"},
+    {"before": ["<leader>", "h", "b"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hb"]}, "git.blame.toggleEditorDecoration"], "desc": "Toggle blame"},
+    {"before": ["<leader>", "h", "d"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hd"]}, "git.openChange"], "desc": "Diff this file"},
+    // Diagnostics, todos, markdown
+    {"before": ["<leader>", "x", "x"], "commands": [{"command": "rosePetal.did", "args": ["<Space>xx"]}, "workbench.actions.view.problems"], "desc": "Problems"},
+    {"before": ["<leader>", "x", "t"], "commands": [{"command": "rosePetal.did", "args": ["<Space>xt"]}, {"command": "workbench.action.findInFiles", "args": [{"query": "\\b(TODO|FIXME|FIX|HACK|NOTE):", "isRegex": true, "isCaseSensitive": true, "triggerSearch": true}]}], "desc": "Todo list (search)"},
+    {"before": ["]", "t"], "commands": [{"command": "rosePetal.did", "args": ["]t"]}, {"command": "rosePetal.todo", "args": [1]}], "desc": "Next todo"},
+    {"before": ["[", "t"], "commands": [{"command": "rosePetal.did", "args": ["[t"]}, {"command": "rosePetal.todo", "args": [-1]}], "desc": "Previous todo"},
+    {"before": ["<leader>", "m", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>mr"]}, "markdown.showPreviewToSide"], "desc": "Markdown preview to the side"}
+  ],
+  // mini.surround's keys, on VSCodeVim's built-in surround (so these must be recursive)
+  "vim.normalModeKeyBindings": [
+    {"before": ["g", "s", "a"], "after": ["y", "s"], "desc": "Add surround (then motion, char)"},
+    {"before": ["g", "s", "d"], "after": ["d", "s"], "desc": "Delete surround"},
+    {"before": ["g", "s", "r"], "after": ["c", "s"], "desc": "Replace surround"}
+  ],
+  "vim.visualModeKeyBindingsNonRecursive": [
+    {"before": ["<leader>"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>"]]}]},
+    {"before": ["<leader>", "c"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "c"]]}]},
+    {"before": ["<leader>", "h"], "commands": [{"command": "rosePetal.whichKey", "args": [["<leader>", "h"]]}]},
+    {"before": ["J"], "commands": ["editor.action.moveLinesDownAction"], "desc": "Move selection down"},
+    {"before": ["K"], "commands": ["editor.action.moveLinesUpAction"], "desc": "Move selection up"},
+    {"before": ["<leader>", "p"], "after": ["\"", "_", "d", "P"], "desc": "Paste without yanking"},
+    {"before": ["<leader>", "c", "a"], "commands": [{"command": "rosePetal.did", "args": ["<Space>ca"]}, "editor.action.quickFix"], "desc": "Code action"},
+    {"before": ["<leader>", "c", "f"], "commands": [{"command": "rosePetal.did", "args": ["<Space>cf"]}, "editor.action.formatSelection"], "desc": "Format selection"},
+    {"before": ["<leader>", "h", "s"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hs"]}, "git.stageSelectedRanges"], "desc": "Stage selected lines"},
+    {"before": ["<leader>", "h", "r"], "commands": [{"command": "rosePetal.did", "args": ["<Space>hr"]}, "git.revertSelectedRanges"], "desc": "Reset selected hunks"}
+  ],
+  "vim.visualModeKeyBindings": [{"before": ["g", "s", "a"], "after": ["S"], "desc": "Surround selection"}],
+  "vim.insertModeKeyBindings": [{"before": ["j", "k"], "after": ["<Esc>"], "desc": "Exit insert mode"}],
+  "extensions.experimental.affinity": {"vscodevim.vim": 1} // its own process, so typing stays quick
+}

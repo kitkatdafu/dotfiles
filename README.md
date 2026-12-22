@@ -1,26 +1,27 @@
 # dotfiles
 
-My terminal setup in one repo: **alacritty** → **tmux** → **fish** → **neovim**, all in one light pink palette, **Rosé Petal**, dressed as a cyberpunk HUD: slanted status pills, live system gauges, a boot sequence, an angular prompt and an idle digital-rain screensaver.
+My terminal setup in one repo: **alacritty** → **tmux** → **fish** → **neovim**, plus **VS Code** to match, all in one light pink palette, **Rosé Petal**, dressed as a cyberpunk HUD: slanted status pills, live system gauges, a boot sequence, an angular prompt and an idle digital-rain screensaver.
 
 ```
 alacritty/   terminal: font, window, keys            (README inside)
 tmux/        Emacs-friendly prefix C-q, HUD status bar, hint bar, screensaver
 fish/        framed prompt, abbreviations, eza / bat / rg as ls / cat / grep
 nvim/        Lua config: LSP, Rust, C/C++, Markdown, `cute` colorscheme, HUD start screen
+vscode/      the Neovim keys and behaviour in VS Code, Rosé Petal theme extension
 theme/       palette.toml (the colours) + build.py (writes them out)
-install.sh   links everything into ~/.config
+install.sh   links everything into ~/.config (VS Code: its User folder)
 ```
 
 ## Install
 
 ```sh
 git clone https://github.com/kitkatdafu/dotfiles.git ~/dotfiles
-~/dotfiles/install.sh            # all four; or e.g. `install.sh tmux nvim`
+~/dotfiles/install.sh            # all five; or e.g. `install.sh tmux nvim`
 ~/dotfiles/install.sh -n         # dry run first, if you like
-~/dotfiles/install.sh --plugins  # also install the Neovim plugins pinned in lazy-lock.json
+~/dotfiles/install.sh --plugins  # also install the pinned Neovim plugins and the VS Code extensions
 ```
 
-`install.sh` makes `~/.config/<tool>` a symlink to `~/dotfiles/<tool>`, so edits in either place are the same file and show up in `git status`. Anything already at `~/.config/<tool>` is moved to `~/.config/<tool>.bak-<timestamp>` first. Its machine-local files are copied into the repo, where `.gitignore` keeps them out of git:
+`install.sh` makes `~/.config/<tool>` a symlink to `~/dotfiles/<tool>`, so edits in either place are the same file and show up in `git status`. VS Code's `settings.json` and `keybindings.json` are linked into its own User folder the same way. Anything already at `~/.config/<tool>` is moved to `~/.config/<tool>.bak-<timestamp>` first. Its machine-local files are copied into the repo, where `.gitignore` keeps them out of git:
 
 | Tool | Local, untracked file |
 |---|---|
@@ -49,6 +50,7 @@ It writes these files (generated, but committed so installing needs no Python):
 | `tmux/theme.conf`, `tmux/theme.sh` | `tmux.conf` (`$THEME_*`), the `C-q ?` popup |
 | `nvim/lua/cute/palette.lua` | `:colorscheme cute`, the lualine theme |
 | `fish/conf.d/00_palette.fish` | `$theme_*` in the prompt, syntax colours, fzf |
+| `vscode/rose-petal/themes/…json` | the VS Code theme (roles in `theme.template.json`; re-run `install.sh vscode` after a change) |
 
 Each tool maps the names to its own roles in its own config (`fish/conf.d/pink_theme.fish`, `nvim/lua/cute/init.lua`, `tmux/main.conf`).
 

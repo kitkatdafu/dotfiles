@@ -1,0 +1,16 @@
+# Installed by `install.sh --plugins vscode`: the VS Code side of the Neovim plugins.
+# (The theme and the language-aware keys are the local extension in rose-petal/.)
+vscodevim.vim                          # modal editing, <leader> maps
+haphazarddev.oil-code                  # oil.nvim
+usernamehw.errorlens                   # diagnostics as virtual text
+charliermarsh.ruff                     # Python lint + format
+meta.pyrefly                           # Python types
+ms-python.python                       # venv discovery, pytest
+ms-python.debugpy                      # nvim-dap-python
+llvm-vs-code-extensions.vscode-clangd  # C / C++
+rust-lang.rust-analyzer                # Rust
+vadimcn.vscode-lldb                    # C / C++ / Rust debugger
+twxs.cmake                             # CMakeLists.txt
+tamasfe.even-better-toml               # Cargo.toml, pyproject.toml
+fill-labs.dependi                      # crates.nvim
+JohnnyMorganz.stylua                   # Lua format

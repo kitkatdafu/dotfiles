@@ -1,0 +1,8 @@
+# clangd's user config, linked by install.sh unless you already have one.
+# VS Code runs one clangd for C and C++, so `clangd.fallbackFlags` (-std=c++23,
+# for loose .cpp files) also reaches loose .c files, where it is an error.
+# (Neovim runs a separate clangd for C instead; this rule doesn't affect it.)
+If:
+  PathMatch: .*\.c
+CompileFlags:
+  Remove: [-std=c++*]
